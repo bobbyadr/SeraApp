@@ -7,7 +7,26 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Sera">
   <meta name="theme-color" content="#F9F8F6">
-  <title>Sera — Baby &amp; Caregiver Tracker v2.0</title>
+  <title>Sera — Baby &amp; Caregiver Tracker v2.1</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search);
+        var r = (p.get("room") || localStorage.getItem("sera_v2_room_code") || "").replace(/[^a-zA-Z0-9_-]/g, "");
+        var l = document.createElement("link");
+        l.rel = "manifest";
+        l.href = r ? ("/api/push?action=manifest&room=" + encodeURIComponent(r)) : "/manifest.json";
+        document.head.appendChild(l);
+      } catch (e) {
+        var f = document.createElement("link");
+        f.rel = "manifest";
+        f.href = "/manifest.json";
+        document.head.appendChild(f);
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -169,14 +188,18 @@
           <div class="trunc">
             <div class="row" style="gap:5px;align-items:baseline">
               <span class="serif" style="font-size:20px;font-weight:700;color:var(--sage);line-height:1">Sera</span>
-              <span class="xxs muted bold" style="letter-spacing:.08em">v2.0</span>
+              <span class="xxs muted bold" style="letter-spacing:.08em">v2.1</span>
             </div>
-            <p id="hdr-sub" class="xs bold trunc">Baby Sera</p>
+            <p id="hdr-sub" class="xs bold trunc">Baby</p>
           </div>
         </div>
         <div class="row" style="gap:6px;flex-shrink:0">
           <button id="undo-hdr-btn" class="pill pill-blush hidden" title="Undo aksi terakhir" onclick="doUndo()">↩ <span id="undo-cnt">0</span></button>
           <button id="sync-btn" class="pill" onclick="manualSync()"><span id="sync-dot" class="dot" style="background:var(--amber)"></span><span id="sync-lbl">Lokal</span></button>
+          <button id="push-hdr-btn" class="icon-btn" aria-label="Notifikasi" title="Notifikasi Push" onclick="openPushModal()" style="position:relative">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            <span id="push-hdr-dot" class="dot hidden" style="position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--sage);border:1.5px solid #fff"></span>
+          </button>
           <button class="icon-btn" aria-label="Pengaturan" onclick="openSettingsModal()">
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
@@ -237,13 +260,16 @@
    SERA v2.0 — KONFIGURASI SUPABASE (ISI SEKALI SEBELUM UPLOAD KE GITHUB/VERCEL)
    Tempel Project URL & Publishable/Anon Key dari Supabase -> Project Settings -> API
    ============================================================================ */
-const DEFAULT_SUPABASE_URL = "https://clnzbrdepxqmmfhtyofs.supabase.co";
-const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_KSO2VxVb73RLoMqdgXSVZA_2wLpf8Q9";
+const DEFAULT_SUPABASE_URL = "";       // Contoh: "https://abcdefghijklm.supabase.co"
+const DEFAULT_SUPABASE_ANON_KEY = "";  // Contoh: "eyJhbGciOiJIUzI1NiIs..."
 
 /* ============================================================================
    CONSTANTS & ICONS
    ============================================================================ */
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
+let serverConfig = { vapidPublicKey: "", supabaseUrl: "", supabaseAnonKey: "", pushReady: false };
+let swReg = null;
+let pushSubscription = null;
 const LS_PREFIX = "sera_v2_";
 const LS_ROOM_KEY = LS_PREFIX + "room_code";
 const LS_USER_KEY = LS_PREFIX + "device_user";
@@ -358,13 +384,13 @@ function parseLocalInputVal(val) {
 /* ============================================================================
    DEFAULT STATE & NORMALIZATION (100% BACKWARD COMPATIBLE WITH v1.7.1 & POCKETBASE)
    ============================================================================ */
-function createEmptyState(babyName = "Baby Sera", caregivers = ["Mama", "Papa"]) {
+function createEmptyState(babyName = "Baby", caregivers = ["Papa", "Mama"]) {
   return {
     schemaVersion: 2,
     updatedAt: 0,
     config: {
-      babyName: babyName || "Baby Sera",
-      caregivers: caregivers.length ? caregivers : ["Mama", "Papa"],
+      babyName: babyName || "Baby",
+      caregivers: caregivers.length ? caregivers : ["Papa", "Mama"],
       pumpingIntervalHours: 3,
       bottleTotal: 6,
       dryerDurationMin: 60,
@@ -463,7 +489,7 @@ function normalizeState(raw) {
     const names = [];
     if (cfg.husbandName) names.push(String(cfg.husbandName));
     if (cfg.wifeName) names.push(String(cfg.wifeName));
-    // Also detect Bobby/Jessy from logs if config didn't list them
+    // Also detect caregiver names from logs if config didn't list them
     if (!names.length && Array.isArray(raw.logs)) {
       const seen = new Set();
       raw.logs.forEach((l) => {
@@ -477,7 +503,7 @@ function normalizeState(raw) {
 
   base.updatedAt = Number(raw.updatedAt || Date.now());
   base.config = {
-    babyName: cfg.babyName || "Baby Sera",
+    babyName: cfg.babyName || "Baby",
     caregivers: Array.from(new Set(caregivers)),
     pumpingIntervalHours: Number(cfg.pumpingIntervalHours || cfg.pumpIntervalHours || 3),
     bottleTotal: Number(cfg.bottleTotal || cfg.totalBottles || 6),
@@ -731,8 +757,8 @@ function getSbConfig() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(LS_SB_CFG) || "{}"); } catch {}
   return {
-    url: (saved.url || DEFAULT_SUPABASE_URL || "").trim().replace(/\/+$/, ""),
-    anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+    url: (saved.url || DEFAULT_SUPABASE_URL || serverConfig.supabaseUrl || "").trim().replace(/\/+$/, ""),
+    anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || serverConfig.supabaseAnonKey || "").trim()
   };
 }
 function saveSbConfig(url, anonKey) {
@@ -1309,15 +1335,15 @@ function renderOnboarding() {
       <p class="xxs muted">Mulai dari ruang bersih kosong, langsung dapat Secret Room Link untuk pasangan atau pengasuh.</p>
       <div>
         <label class="lbl">Nama Bayi</label>
-        <input id="ob-baby" class="inp" placeholder="Contoh: Baby Sera" value="Baby Sera">
+        <input id="ob-baby" class="inp" placeholder="Contoh: Baby" value="Baby">
       </div>
       <div>
         <label class="lbl">Daftar Pengasuh (pisahkan dengan koma)</label>
-        <input id="ob-caregivers" class="inp" placeholder="Mama, Papa, Suster" value="Bobby, Jessy">
+        <input id="ob-caregivers" class="inp" placeholder="Papa, Mama, Suster" value="Papa, Mama">
       </div>
       <div>
         <label class="lbl">HP ini dipakai siapa?</label>
-        <input id="ob-me" class="inp" placeholder="Contoh: Bobby" value="Bobby">
+        <input id="ob-me" class="inp" placeholder="Contoh: Papa" value="Papa">
       </div>
       <button class="btn btn-lg btn-sage" onclick="createNewRoomFromOnboarding()">✨ Buat Ruang Keluarga</button>
     </div>
@@ -1334,8 +1360,8 @@ function renderOnboarding() {
 }
 
 async function createNewRoomFromOnboarding() {
-  const baby = (document.getElementById("ob-baby").value || "Baby Sera").trim();
-  const cgs = (document.getElementById("ob-caregivers").value || "Mama, Papa")
+  const baby = (document.getElementById("ob-baby").value || "Baby").trim();
+  const cgs = (document.getElementById("ob-caregivers").value || "Papa, Mama")
     .split(",").map((s) => s.trim()).filter(Boolean);
   const me = (document.getElementById("ob-me").value || cgs[0] || "Orang Tua").trim();
   if (!cgs.includes(me)) cgs.unshift(me);
@@ -3258,6 +3284,7 @@ function openCaregiverPicker(mandatory = false) {
 function selectDeviceUser(name) {
   currentUser = name;
   localStorage.setItem(LS_USER_KEY, currentUser);
+  syncPushSubscriptionMeta();
   closeModal();
   render();
   showToast(`Profil HP: ${name}`, "var(--sage)");
@@ -3453,6 +3480,245 @@ async function executeRestoreFromModal() {
 /* ============================================================================
    SETTINGS MODAL (PROFIL, ADD-ON KULKAS ASI, FILTER HP, BACKUP, CLOUD SUPABASE)
    ============================================================================ */
+/* ============================================================================
+   WEB PUSH NOTIFICATION ENGINE (PWA iOS 16.4+ & ANDROID CHROME)
+   ============================================================================ */
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function isStandalonePwa() {
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+}
+function isPushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+
+async function loadServerConfig() {
+  try {
+    const res = await fetch("/api/push?action=config", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      serverConfig = {
+        vapidPublicKey: String(data.vapidPublicKey || ""),
+        supabaseUrl: String(data.supabaseUrl || ""),
+        supabaseAnonKey: String(data.supabaseAnonKey || ""),
+        pushReady: Boolean(data.pushReady)
+      };
+    }
+  } catch (e) {
+    // Running locally without /api/push — ignore silently
+  }
+}
+
+function updatePushHeaderIndicator() {
+  const dot = document.getElementById("push-hdr-dot");
+  if (!dot) return;
+  dot.classList.toggle("hidden", !pushSubscription);
+}
+
+async function initServiceWorkerAndPush() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    if (swReg && swReg.pushManager) {
+      pushSubscription = await swReg.pushManager.getSubscription();
+      updatePushHeaderIndicator();
+      if (pushSubscription && roomCode) {
+        syncPushSubscriptionMeta();
+      }
+    }
+  } catch (e) {
+    console.warn("SW register skipped:", e);
+  }
+}
+
+async function syncPushSubscriptionMeta() {
+  if (!pushSubscription || !roomCode) return;
+  try {
+    await fetch("/api/push?action=subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        room_code: roomCode,
+        user_name: currentUser || "",
+        subscription: pushSubscription.toJSON()
+      })
+    });
+  } catch (e) {
+    console.warn("Push meta sync failed:", e);
+  }
+}
+
+async function enableWebPush() {
+  if (isIosDevice() && !isStandalonePwa()) {
+    showToast("Khusus iPhone: Add to Home Screen dulu dari Safari ya!", "var(--amber)");
+    return;
+  }
+  if (!isPushSupported()) {
+    showToast("Browser ini belum mendukung Web Push.", "var(--blush)");
+    return;
+  }
+  if (!roomCode) {
+    showToast("Masuk ke ruang keluarga dulu sebelum mengaktifkan notifikasi.", "var(--amber)");
+    return;
+  }
+
+  try {
+    if (!serverConfig.vapidPublicKey) await loadServerConfig();
+    if (!serverConfig.vapidPublicKey) {
+      showToast("VAPID_PUBLIC_KEY belum dipasang di Environment Variables Vercel.", "var(--blush)");
+      return;
+    }
+
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      showToast("Izin notifikasi ditolak. Aktifkan di Pengaturan HP.", "var(--blush)");
+      return;
+    }
+
+    if (!swReg) {
+      swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    }
+    await navigator.serviceWorker.ready;
+
+    let sub = await swReg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await swReg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(serverConfig.vapidPublicKey)
+      });
+    }
+
+    const res = await fetch("/api/push?action=subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        room_code: roomCode,
+        user_name: currentUser || "",
+        subscription: sub.toJSON()
+      })
+    });
+    const out = await res.json();
+    if (!res.ok || !out.ok) {
+      throw new Error(out.error || "Gagal menyimpan token push ke server.");
+    }
+
+    pushSubscription = sub;
+    updatePushHeaderIndicator();
+    openPushModal();
+    showToast("🔔 Notifikasi Push aktif di HP ini!", "var(--sage)");
+  } catch (e) {
+    console.error("Enable push error:", e);
+    showToast("Gagal aktifkan notif: " + (e.message || "cek setelan"), "var(--blush)");
+  }
+}
+
+async function disableWebPush() {
+  try {
+    if (pushSubscription) {
+      const endpoint = pushSubscription.endpoint;
+      await pushSubscription.unsubscribe();
+      await fetch("/api/push?action=unsubscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint })
+      });
+    }
+    pushSubscription = null;
+    updatePushHeaderIndicator();
+    openPushModal();
+    showToast("Notifikasi Push dimatikan di HP ini.", "var(--amber)");
+  } catch (e) {
+    showToast("Gagal mematikan notif: " + (e.message || ""), "var(--blush)");
+  }
+}
+
+async function sendTestPush() {
+  if (!pushSubscription) {
+    showToast("Aktifkan notifikasi dulu ya.", "var(--amber)");
+    return;
+  }
+  try {
+    const res = await fetch("/api/push?action=test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        room_code: roomCode,
+        user_name: currentUser || "Orang Tua",
+        subscription: pushSubscription.toJSON()
+      })
+    });
+    const out = await res.json();
+    if (!res.ok || !out.ok) throw new Error(out.error || "Gagal kirim tes");
+    showToast("Tes notifikasi dikirim — cek bar notifikasi HP! 🔔", "var(--sage)");
+  } catch (e) {
+    showToast("Tes gagal: " + (e.message || "cek VAPID di Vercel"), "var(--blush)");
+  }
+}
+
+function openPushModal() {
+  const iosBrowser = isIosDevice() && !isStandalonePwa();
+  const active = Boolean(pushSubscription);
+  const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+
+  openModal(`
+    <div class="col">
+      <div class="row between">
+        <h3 class="serif" style="font-size:19px">🔔 Notifikasi Push</h3>
+        <button class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <p class="xs muted">HP tetap bunyi meski layar terkunci: <b>Susu sisa 15m/expired</b>, <b>H-1j &amp; jadwal pumping persisten</b>, <b>Dryer selesai</b>, dan <b>Cooler Bag</b>.</p>
+
+      ${iosBrowser ? `
+        <div class="card-amber col" style="gap:6px">
+          <p class="xs xbold" style="color:var(--amber-d)">📱 Khusus iPhone (Wajib Add to Home Screen)</p>
+          <p class="xs">Apple hanya mengizinkan notifikasi setelah aplikasi dipasang di layar utama:</p>
+          <ol class="xs" style="margin:2px 0 0 18px;padding:0;line-height:1.6">
+            <li>Pastikan halaman ini dibuka di <b>Safari</b>.</li>
+            <li>Tekan tombol <b>Share (⬆️)</b> di bawah layar → pilih <b>Add to Home Screen</b>.</li>
+            <li>Tutup Safari, lalu buka ikon <b>Sera</b> dari layar utama dan tekan lonceng 🔔 lagi.</li>
+          </ol>
+        </div>
+      ` : ""}
+
+      <div class="card-sm row between" style="background:${active ? "var(--sage-soft)" : "var(--card-soft)"};border-color:${active ? "rgba(107,143,113,.35)" : "var(--border)"}">
+        <div>
+          <p class="xs xbold" style="color:${active ? "var(--sage-d)" : "var(--ink)"}">${active ? "✅ Aktif di HP Ini" : "🔕 Belum Aktif di HP Ini"}</p>
+          <p class="xxs muted">Ruang: <b>${esc(roomCode || "-")}</b> • Profil: <b>${esc(currentUser || "-")}</b></p>
+        </div>
+        <span class="badge" style="background:${active ? "var(--sage);color:#fff" : "#DDD6CB;color:var(--ink)"}">${active ? "ON" : "OFF"}</span>
+      </div>
+
+      ${perm === "denied" ? `
+        <p class="xxs" style="color:var(--blush-d)">⚠️ Izin notifikasi sebelumnya diblokir di browser/HP ini. Buka Pengaturan HP/Browser → Notifications → Izinkan untuk Sera.</p>
+      ` : ""}
+
+      ${!iosBrowser ? (active ? `
+        <div class="g2">
+          <button class="btn btn-lg btn-sage" onclick="sendTestPush()">📤 Tes Notif</button>
+          <button class="btn btn-lg btn-danger-soft" onclick="disableWebPush()">🔕 Matikan</button>
+        </div>
+      ` : `
+        <button class="btn btn-lg btn-sage" onclick="enableWebPush()">🔔 Aktifkan Notifikasi di HP Ini</button>
+      `) : ""}
+
+      ${!serverConfig.pushReady ? `
+        <p class="xxs muted">ℹ️ Pastikan 6 Environment Variables (VAPID &amp; Supabase) sudah diisi di Vercel dan tabel <code>sera_push_subs</code> sudah dibuat di Supabase.</p>
+      ` : ""}
+    </div>
+  `);
+}
+
 function openSettingsModal(focusSection = "") {
   const sb = getSbConfig();
   openModal(`
@@ -3522,6 +3788,15 @@ function openSettingsModal(focusSection = "") {
         <button class="btn btn-sm btn-soft" onclick="copyJsonBackupText()">📋 Salin Teks JSON (Cadangan Darurat)</button>
       </div>
 
+      <!-- 4b. Notifikasi Web Push -->
+      <div class="card-sm row between" style="background:${pushSubscription ? "var(--sage-soft)" : "var(--card)"}">
+        <div>
+          <p class="xs bold">🔔 Notifikasi Push (iPhone &amp; Android)</p>
+          <p class="xxs muted">${pushSubscription ? "Aktif — HP tetap bunyi saat layar terkunci." : "Belum aktif di HP ini."}</p>
+        </div>
+        <button class="btn btn-sm ${pushSubscription ? "btn-soft" : "btn-sage"}" onclick="openPushModal()">${pushSubscription ? "Atur / Tes" : "Aktifkan"}</button>
+      </div>
+
       <!-- 5. Cloud Supabase & Ruang -->
       <div class="card-sm col" style="gap:8px;${focusSection === "cloud" ? "border-color:var(--sage);background:var(--sage-soft)" : ""}">
         <div class="row between">
@@ -3539,7 +3814,7 @@ function openSettingsModal(focusSection = "") {
 }
 
 function saveSettings() {
-  const babyName = (document.getElementById("st-baby").value || "Baby Sera").trim();
+  const babyName = (document.getElementById("st-baby").value || "Baby").trim();
   const cgs = (document.getElementById("st-cgs").value || "Mama, Papa").split(",").map((s) => s.trim()).filter(Boolean);
   const bottleTotal = Math.max(1, Number(document.getElementById("st-btl").value || 6));
   const pumpingIntervalHours = Math.max(1, Number(document.getElementById("st-pint").value || 3));
@@ -3671,6 +3946,9 @@ window.addEventListener("error", (e) => {
   } catch {}
   currentUser = localStorage.getItem(LS_USER_KEY) || "";
 
+  // Muat VAPID public key & fallback Supabase config dari server Vercel
+  await loadServerConfig();
+
   const params = new URLSearchParams(window.location.search);
   const urlRoom = extractRoomCode(params.get("room") || "");
   const savedRoom = localStorage.getItem(LS_ROOM_KEY) || "";
@@ -3682,6 +3960,7 @@ window.addEventListener("error", (e) => {
     initSupabaseClient();
     render();
   }
+  initServiceWorkerAndPush();
   setInterval(tickTimers, 1000);
 })();
 </script>
