@@ -1,0 +1,3689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sera">
+  <meta name="theme-color" content="#F9F8F6">
+  <title>Sera — Baby &amp; Caregiver Tracker v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #F9F8F6;
+      --card: #FFFFFF;
+      --card-soft: #F4F1EC;
+      --border: #ECE8E1;
+      --sage: #6B8F71;
+      --sage-d: #537359;
+      --sage-soft: #EDF4EE;
+      --blush: #D98880;
+      --blush-d: #B9655D;
+      --blush-soft: #FDF1F0;
+      --amber: #D49A55;
+      --amber-d: #A97434;
+      --amber-soft: #FEF6EB;
+      --indigo: #6C7A9C;
+      --indigo-d: #505D7E;
+      --indigo-soft: #F0F2F7;
+      --ink: #2C2B29;
+      --muted: #7A756D;
+      --r-xl: 20px;
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-pill: 999px;
+      --shadow: 0 2px 10px -2px rgba(44,43,41,.05);
+      --shadow-lg: 0 12px 28px -8px rgba(44,43,41,.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; background: #EFECE6; color: var(--ink); font-size: 13px; line-height: 1.45; }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; padding: 0; }
+    input, select, textarea { outline: none; }
+    .serif { font-family: Fraunces, Georgia, serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .shell { max-width: 480px; min-height: 100vh; margin: 0 auto; background: var(--bg); position: relative; display: flex; flex-direction: column; padding-bottom: 84px; box-shadow: rgba(44, 43, 41, 0.08) 0 0 40px; }
+    .hdr { position: sticky; top: 0; z-index: 30; background: rgba(249, 248, 246, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .main { flex: 1 1 0%; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .sec-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .xs { font-size: 11.5px; }
+    .xxs { font-size: 10px; }
+    .bold { font-weight: 700; }
+    .xbold { font-weight: 800; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 14px; box-shadow: var(--shadow); }
+    .card-sm { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 11px 12px; box-shadow: var(--shadow); }
+    .card-ink { background: var(--ink); color: var(--bg); border-radius: var(--r-xl); padding: 14px; box-shadow: var(--shadow-lg); }
+    .card-sage { background: var(--sage); color: #fff; border-radius: var(--r-xl); padding: 14px; box-shadow: var(--shadow-lg); }
+    .card-blush { background: var(--blush); color: #fff; border-radius: var(--r-xl); padding: 14px; box-shadow: var(--shadow-lg); }
+    .card-indigo { background: var(--indigo); color: #fff; border-radius: var(--r-xl); padding: 14px; box-shadow: var(--shadow-lg); }
+    .card-amber { background: var(--amber-soft); border: 1.5px solid rgba(212, 154, 85, 0.45); border-radius: var(--r-xl); padding: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: var(--card); transition: transform 0.12s; }
+    .pill:active, .btn:active { transform: scale(0.96); }
+    .pill-sage { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .pill-sage-soft { background: var(--sage-soft); color: var(--sage-d); border-color: rgba(107, 143, 113, 0.35); }
+    .pill-blush { background: var(--blush-soft); color: var(--blush-d); border-color: rgba(217, 136, 128, 0.4); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber-d); border-color: rgba(212, 154, 85, 0.4); }
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo-d); border-color: rgba(108, 122, 156, 0.35); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 12px; border-radius: var(--r-md); font-size: 12px; font-weight: 700; transition: transform 0.12s, opacity 0.12s; }
+    .btn-lg { min-height: 44px; border-radius: 14px; width: 100%; }
+    .btn-sm { min-height: 32px; padding: 5px 9px; font-size: 11px; border-radius: 10px; }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-blush { background: var(--blush); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-ink { background: var(--ink); color: var(--bg); }
+    .btn-soft { background: var(--card-soft); border: 1px solid var(--border); color: var(--ink); }
+    .btn-ghost-w { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .btn-danger-soft { background: var(--blush-soft); color: var(--blush-d); }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--ink); flex-shrink: 0; }
+    .inp { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .inp:focus { border-color: var(--sage); }
+    textarea.inp { min-height: 90px; font-family: ui-monospace, monospace; font-size: 11px; resize: vertical; }
+    .lbl { display: block; font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: 10px; font-weight: 800; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .act-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 10px; text-align: left; box-shadow: var(--shadow); transition: transform 0.12s; }
+    .act-card:active { transform: scale(0.97); }
+    .act-ico { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .list-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow); }
+    .list-item { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: 0; }
+    .seg { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 4px; display: grid; gap: 4px; }
+    .seg button { padding: 8px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .seg button.active { background: var(--sage); color: #fff; }
+    .chk { width: 20px; height: 20px; border-radius: 7px; border: 2px solid #C5BEB4; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; }
+    .chk.on { background: var(--sage); border-color: var(--sage); color: #fff; }
+    .switch { width: 42px; height: 24px; border-radius: 99px; background: #D7D1C7; position: relative; transition: background 0.18s; flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.18s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .switch.on { background: var(--sage); }
+    .switch.on::after { transform: translateX(18px); }
+    .bnav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 10px; z-index: 30; }
+    .bnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 12px; color: var(--muted); font-size: 10.5px; font-weight: 700; position: relative; }
+    .bnav button.active { color: var(--sage); }
+    .bnav-badge { position: absolute; top: 2px; right: 22%; background: var(--blush); color: #fff; font-size: 9px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(44, 43, 41, 0.52); backdrop-filter: blur(2px); display: flex; align-items: flex-end; justify-content: center; }
+    .modal-bg.hidden, .hidden { display: none !important; }
+    .modal-card { width: 100%; max-width: 480px; background: var(--bg); border-radius: 24px 24px 0 0; border-top: 1px solid var(--border); max-height: 90vh; overflow-y: auto; padding: 18px 16px 26px; box-shadow: var(--shadow-lg); animation: up 0.16s ease-out; }
+    @media (min-width: 520px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .modal-card { border-radius: 24px; border: 1px solid var(--border); }
+    }
+    @keyframes up { 0% { transform: translateY(16px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes pulseB { 0%, 100% { box-shadow: rgba(217, 136, 128, 0.5) 0 0 0 0; } 50% { box-shadow: rgba(217, 136, 128, 0) 0 0 0 8px; } }
+    .pulse-b { animation: pulseB 2s ease infinite; }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lg); max-width: 92%; }
+    .toast-undo { background: rgba(249, 248, 246, 0.22); color: #fff; padding: 4px 10px; border-radius: var(--r-pill); font-size: 11px; font-weight: 800; }
+    .err-bar { background: var(--blush); color: #fff; padding: 8px 14px; font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .onboard-wrap { min-height: 100vh; padding: 28px 18px 40px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .qr-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff !important; }
+      .shell { max-width: 100% !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+      .hdr, .bnav, .toast, .err-bar, .main, .modal-bg { display: none !important; }
+      .print-only { display: block !important; padding: 20px; color: #111; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+      .print-table th, .print-table td { border: 1px solid #ddd; padding: 7px 9px; text-align: left; }
+      .print-table th { background: #f4f4f4; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell" id="app-shell">
+  <div id="err-bar" class="err-bar hidden">
+    <span id="err-msg">Terjadi kesalahan.</span>
+    <button class="toast-undo" onclick="location.reload()">Reload</button>
+  </div>
+
+  <!-- Onboarding Screen (Zero-Login Room Setup) -->
+  <div id="onboarding-view" class="onboard-wrap hidden"></div>
+
+  <!-- Main App Shell -->
+  <div id="main-app" class="hidden">
+    <header class="hdr">
+      <div class="row between">
+        <div class="row trunc">
+          <div style="width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+              <path d="M40.5 14.5C37.5 9.8 31.8 7.5 26.2 9.2C20.2 11 16.5 16.8 16.5 23.2C16.5 28.8 12.2 33.4 13.8 40.5C15.4 47.6 22.8 54.5 32.8 54.5C42.2 54.5 49.2 48.2 49.5 40.2C49.7 34.4 45.2 31.2 40.2 32.2" stroke="#6B8F71" stroke-width="3.8" stroke-linecap="round"></path>
+              <path d="M35.5 13.5C38.5 15.2 39.8 18.8 38.2 21.8C37.2 23.6 35.2 24.4 33.8 25.8" stroke="#6B8F71" stroke-width="3.2" stroke-linecap="round"></path>
+              <circle cx="42.5" cy="28.2" r="5.4" fill="#D98880" fill-opacity=".22" stroke="#D98880" stroke-width="3"></circle>
+              <path d="M31.5 36.5C34.2 33.8 39.2 33.8 42.5 36.8C45.2 39.2 44.8 43.8 41.2 45.8C37.5 47.8 31.8 46.5 29.8 42.5C28.8 40.5 29.5 38.2 31.5 36.5Z" fill="#D98880" fill-opacity=".25" stroke="#D98880" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="trunc">
+            <div class="row" style="gap:5px;align-items:baseline">
+              <span class="serif" style="font-size:20px;font-weight:700;color:var(--sage);line-height:1">Sera</span>
+              <span class="xxs muted bold" style="letter-spacing:.08em">v2.0</span>
+            </div>
+            <p id="hdr-sub" class="xs bold trunc">Baby Sera</p>
+          </div>
+        </div>
+        <div class="row" style="gap:6px;flex-shrink:0">
+          <button id="undo-hdr-btn" class="pill pill-blush hidden" title="Undo aksi terakhir" onclick="doUndo()">↩ <span id="undo-cnt">0</span></button>
+          <button id="sync-btn" class="pill" onclick="manualSync()"><span id="sync-dot" class="dot" style="background:var(--amber)"></span><span id="sync-lbl">Lokal</span></button>
+          <button class="icon-btn" aria-label="Pengaturan" onclick="openSettingsModal()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:8px">
+        <button class="pill trunc" onclick="openCaregiverPicker()">
+          <span class="dot" style="background:var(--sage)"></span>
+          <span id="user-lbl" class="trunc">HP: -</span> ▾
+        </button>
+        <div class="row" style="gap:6px">
+          <button id="share-hdr-btn" class="pill" onclick="openShareRoomModal()" title="Undang keluarga">🔗 Undang</button>
+          <button id="travel-btn" class="pill" onclick="openTravelModal()">🧳 Bepergian</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="main"></main>
+
+    <!-- 4-Tab Bottom Navigation (Keuangan Dihapus) -->
+    <nav class="bnav">
+      <button id="nav-beranda" class="active" onclick="setTab('beranda')">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"></path></svg>
+        Beranda
+      </button>
+      <button id="nav-bayi" onclick="setTab('bayi')">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+        Bayi
+      </button>
+      <button id="nav-riwayat" onclick="setTab('riwayat')">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Riwayat
+      </button>
+      <button id="nav-tugas" onclick="setTab('tugas')">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        Tugas
+        <span id="todo-nav-badge" class="bnav-badge hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Printable DSA Summary Area -->
+  <div id="print-area" class="print-only"></div>
+
+  <!-- Modal & Toast -->
+  <div id="modal-root" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+  <div id="toast" class="toast hidden">
+    <span id="toast-dot" class="dot"></span>
+    <span id="toast-msg" class="trunc"></span>
+    <button id="toast-undo" class="toast-undo hidden" onclick="doUndo()">Undo</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   SERA v2.0 — KONFIGURASI SUPABASE (ISI SEKALI SEBELUM UPLOAD KE GITHUB/VERCEL)
+   Tempel Project URL & Publishable/Anon Key dari Supabase -> Project Settings -> API
+   ============================================================================ */
+const DEFAULT_SUPABASE_URL = "https://clnzbrdepxqmmfhtyofs.supabase.co/rest/v1/";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_KSO2VxVb73RLoMqdgXSVZA_2wLpf8Q9";
+
+/* ============================================================================
+   CONSTANTS & ICONS
+   ============================================================================ */
+const APP_VERSION = "2.0";
+const LS_PREFIX = "sera_v2_";
+const LS_ROOM_KEY = LS_PREFIX + "room_code";
+const LS_USER_KEY = LS_PREFIX + "device_user";
+const LS_DEVICE_PREFS = LS_PREFIX + "device_prefs";
+const LS_SB_CFG = LS_PREFIX + "supabase_cfg";
+
+const ICONS = {
+  bottle: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v2.5A2.5 2.5 0 017.5 8H7a1 1 0 00-1 1v10a2 2 0 002 2h8a2 2 0 002-2V9a1 1 0 00-1-1h-.5A2.5 2.5 0 0114 5.5V3"></path></svg>`,
+  diaper: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16v3a8 8 0 01-16 0V7zm0 3c3 0 5 2 5 5m11-5c-3 0-5 2-5 5"></path></svg>`,
+  moon: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>`,
+  clock: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+  heart: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>`,
+  med: `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>`,
+  edit: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>`,
+  trash: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>`
+};
+
+/* ============================================================================
+   GLOBAL RUNTIME STATE
+   ============================================================================ */
+let roomCode = "";
+let currentUser = "";
+let activeTab = "beranda";
+let bayiSubTab = "ringkasan"; // ringkasan | kulkas | berat
+let historyFilter = "semua";
+let historyDayOffset = 0; // 0 = hari ini, -1 = kemarin, dst, atau 'all'
+let state = createEmptyState();
+let undoStack = [];
+let toastTimer = null;
+
+// Device-specific preferences (not synced across phones)
+let devicePrefs = {
+  hidePumping: false,
+  webNotify: false
+};
+
+// Supabase runtime
+let sbClient = null;
+let sbChannel = null;
+let syncStatus = "local"; // local | syncing | synced | offline | error
+let isHydratedFromCloud = false; // Anti-overwrite guard!
+let pushDebounceTimer = null;
+let isPushing = false;
+let pendingPush = false;
+let useRpcMode = null; // null = auto-detect, true = RPC, false = direct table
+
+/* ============================================================================
+   HELPERS: ID, TIME, FORMAT, ESCAPE
+   ============================================================================ */
+function uid(prefix = "id") {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+function generateRoomCode() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const part = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  return `sera-${part(4)}-${part(4)}-${part(4)}`;
+}
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function fmtTime(ts) {
+  if (!ts) return "--:--";
+  const d = new Date(ts);
+  return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(".", ":");
+}
+function fmtDateShort(ts) {
+  if (!ts) return "-";
+  return new Date(ts).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
+}
+function fmtDateKey(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function startOfDay(offsetDays = 0) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offsetDays);
+  return d.getTime();
+}
+function fmtDurationMs(ms) {
+  const neg = ms < 0;
+  const abs = Math.abs(Math.floor(ms / 1000));
+  const h = Math.floor(abs / 3600);
+  const m = Math.floor((abs % 3600) / 60);
+  const s = abs % 60;
+  const prefix = neg ? "-" : "";
+  if (h > 0) return `${prefix}${h}j ${m}m`;
+  if (m > 0) return `${prefix}${m}m ${String(s).padStart(2, "0")}d`;
+  return `${prefix}${s}d`;
+}
+function fmtDurationMin(min) {
+  const m = Math.max(0, Math.round(min || 0));
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return h > 0 ? `${h}j ${rem}m` : `${rem} mnt`;
+}
+function toLocalInputVal(ts) {
+  const d = new Date(ts || Date.now());
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function parseLocalInputVal(val) {
+  const t = new Date(val).getTime();
+  return isNaN(t) ? Date.now() : t;
+}
+
+/* ============================================================================
+   DEFAULT STATE & NORMALIZATION (100% BACKWARD COMPATIBLE WITH v1.7.1 & POCKETBASE)
+   ============================================================================ */
+function createEmptyState(babyName = "Baby Sera", caregivers = ["Mama", "Papa"]) {
+  return {
+    schemaVersion: 2,
+    updatedAt: 0,
+    config: {
+      babyName: babyName || "Baby Sera",
+      caregivers: caregivers.length ? caregivers : ["Mama", "Papa"],
+      pumpingIntervalHours: 3,
+      bottleTotal: 6,
+      dryerDurationMin: 60,
+      autoWashPumpTodo: true,
+      autoWashBottleTodo: true,
+      fridgeAddonEnabled: false,
+      fridgeExpiryHours: 72,
+      dailyVitName: "Vitamin D3"
+    },
+    logs: [],
+    activeMilks: [],
+    pumping: {
+      active: false,
+      startedAt: null,
+      lastEndedAt: null,
+      nextPumpingAt: null,
+      by: "",
+      note: "",
+      updatedAt: 0
+    },
+    dryer: {
+      active: false,
+      startedAt: null,
+      endsAt: null,
+      durationMin: 60,
+      hasPump: false,
+      bottleCount: 0,
+      updatedAt: 0
+    },
+    sleep: {
+      active: false,
+      startedAt: null,
+      kind: "nap",
+      by: "",
+      note: "",
+      updatedAt: 0
+    },
+    bottles: {
+      dirty: 0,
+      inDryer: 0,
+      updatedAt: 0
+    },
+    fridgeStock: [],
+    weights: [],
+    todos: [],
+    travelMode: {
+      active: false,
+      startedAt: null,
+      expiresAt: null,
+      hours: 6,
+      note: "",
+      updatedAt: 0
+    },
+    telegram: {
+      botToken: "",
+      chatId: ""
+    },
+    deletedIds: {}
+  };
+}
+
+// Extract raw Sera payload whether input is Sera JSON OR raw PocketBase API export
+function unwrapImportedJson(raw) {
+  if (!raw || typeof raw !== "object") throw new Error("Format JSON tidak valid.");
+  // PocketBase list response: { items: [ { app_key: "main", payload: {...} } ] }
+  if (Array.isArray(raw.items)) {
+    const mainRec = raw.items.find((r) => r && r.app_key === "main") || raw.items[0];
+    if (!mainRec) throw new Error("File PocketBase tidak memiliki record.");
+    let p = mainRec.payload || mainRec;
+    if (typeof p === "string") p = JSON.parse(p);
+    return p;
+  }
+  // Single PocketBase record: { collectionName: "rumah_data", payload: {...} }
+  if (raw.payload && typeof raw.payload === "object") return raw.payload;
+  if (typeof raw.payload === "string") return JSON.parse(raw.payload);
+  // Supabase row wrapper: { room_code, state: {...} }
+  if (raw.state && typeof raw.state === "object" && (raw.state.logs || raw.state.config)) return raw.state;
+  return raw;
+}
+
+function deterministicLogId(l) {
+  const ts = Number(l.ts || l.timestamp || 0);
+  const t = String(l.type || "other").toLowerCase();
+  const ml = Number(l.ml || 0);
+  const by = String(l.by || l.user || "").toLowerCase().replace(/\s+/g, "");
+  return `leg_${t}_${ts}_${ml}_${by}`;
+}
+
+function normalizeState(raw) {
+  const base = createEmptyState();
+  if (!raw || typeof raw !== "object") return base;
+
+  const cfg = raw.config || {};
+  let caregivers = Array.isArray(cfg.caregivers) ? cfg.caregivers.filter(Boolean).map(String) : [];
+  if (!caregivers.length) {
+    const names = [];
+    if (cfg.husbandName) names.push(String(cfg.husbandName));
+    if (cfg.wifeName) names.push(String(cfg.wifeName));
+    // Also detect Bobby/Jessy from logs if config didn't list them
+    if (!names.length && Array.isArray(raw.logs)) {
+      const seen = new Set();
+      raw.logs.forEach((l) => {
+        const who = l && (l.by || l.user);
+        if (who && !["Sari", "Budi"].includes(who)) seen.add(String(who));
+      });
+      if (seen.size) names.push(...seen);
+    }
+    caregivers = names.length ? names : ["Mama", "Papa"];
+  }
+
+  base.updatedAt = Number(raw.updatedAt || Date.now());
+  base.config = {
+    babyName: cfg.babyName || "Baby Sera",
+    caregivers: Array.from(new Set(caregivers)),
+    pumpingIntervalHours: Number(cfg.pumpingIntervalHours || cfg.pumpIntervalHours || 3),
+    bottleTotal: Number(cfg.bottleTotal || cfg.totalBottles || 6),
+    dryerDurationMin: Number(cfg.dryerDurationMin || 60),
+    autoWashPumpTodo: cfg.autoWashPumpTodo !== undefined ? Boolean(cfg.autoWashPumpTodo) : true,
+    autoWashBottleTodo: cfg.autoWashBottleTodo !== undefined ? Boolean(cfg.autoWashBottleTodo) : true,
+    fridgeAddonEnabled: Boolean(cfg.fridgeAddonEnabled), // Default OFF in v2.0!
+    fridgeExpiryHours: Number(cfg.fridgeExpiryHours || 72),
+    dailyVitName: cfg.dailyVitName || "Vitamin D3"
+  };
+
+  // Logs normalization (strip old dummy Sari/Budi demo logs if present)
+  const dummyIds = new Set(["log-y1", "log-y2", "log-y3"]);
+  const rawLogs = Array.isArray(raw.logs) ? raw.logs : [];
+  base.logs = rawLogs
+    .filter((l) => l && typeof l === "object" && !dummyIds.has(l.id))
+    .map((l) => {
+      const ts = Number(l.ts || l.timestamp || Date.now());
+      const type = String(l.type || "other");
+      return {
+        ...l,
+        id: l.id ? String(l.id) : deterministicLogId(l),
+        type,
+        ts,
+        ml: Number(l.ml || 0),
+        by: l.by || l.user || base.config.caregivers[0] || "Orang Tua",
+        note: l.note || "",
+        updatedAt: Number(l.updatedAt || ts)
+      };
+    });
+
+  // Active milks (support legacy availableMilk)
+  const rawMilks = Array.isArray(raw.activeMilks)
+    ? raw.activeMilks
+    : (Array.isArray(raw.availableMilk) ? raw.availableMilk : []);
+  base.activeMilks = rawMilks
+    .filter((m) => m && typeof m === "object")
+    .map((m) => ({
+      id: m.id ? String(m.id) : uid("milk"),
+      source: m.source === "fresh" ? "fresh" : "fridge",
+      ml: Number(m.ml || m.remainingMl || 0),
+      remainingMl: Number(m.remainingMl !== undefined ? m.remainingMl : (m.ml || 0)),
+      startedAt: Number(m.startedAt || m.ts || Date.now()),
+      expiresAt: Number(m.expiresAt || (Date.now() + 2 * 3600000)),
+      by: m.by || base.config.caregivers[0] || "",
+      note: m.note || "",
+      logId: m.logId || null,
+      bagId: m.bagId || null,
+      updatedAt: Number(m.updatedAt || m.startedAt || Date.now())
+    }));
+
+  // Pumping
+  const p = raw.pumping || {};
+  const lastEnded = p.lastEndedAt ? Number(p.lastEndedAt) : null;
+  let nextPump = p.nextPumpingAt ? Number(p.nextPumpingAt) : null;
+  if (!nextPump && lastEnded) {
+    nextPump = lastEnded + base.config.pumpingIntervalHours * 3600000;
+  }
+  base.pumping = {
+    active: Boolean(p.active || p.isActive),
+    startedAt: p.startedAt ? Number(p.startedAt) : null,
+    lastEndedAt: lastEnded,
+    nextPumpingAt: nextPump,
+    by: p.by || "",
+    note: p.note || "",
+    updatedAt: Number(p.updatedAt || lastEnded || p.startedAt || 0)
+  };
+
+  // Dryer
+  const dr = raw.dryer || raw.sterilizer || {};
+  base.dryer = {
+    active: Boolean(dr.active),
+    startedAt: dr.startedAt ? Number(dr.startedAt) : null,
+    endsAt: dr.endsAt || dr.expiresAt || dr.endTs ? Number(dr.endsAt || dr.expiresAt || dr.endTs) : null,
+    durationMin: Number(dr.durationMin || base.config.dryerDurationMin),
+    hasPump: Boolean(dr.hasPump || dr.includePump),
+    bottleCount: Number(dr.bottleCount || 0),
+    updatedAt: Number(dr.updatedAt || dr.startedAt || 0)
+  };
+
+  // Sleep
+  const sl = raw.sleep || {};
+  base.sleep = {
+    active: Boolean(sl.active),
+    startedAt: sl.startedAt ? Number(sl.startedAt) : null,
+    kind: sl.kind || sl.type || "nap",
+    by: sl.by || "",
+    note: sl.note || "",
+    updatedAt: Number(sl.updatedAt || sl.startedAt || 0)
+  };
+
+  // Bottles
+  const bt = raw.bottles || {};
+  base.bottles = {
+    dirty: Math.max(0, Number(bt.dirty !== undefined ? bt.dirty : (raw.dirtyBottles || 0))),
+    inDryer: Math.max(0, Number(bt.inDryer || (base.dryer.active ? base.dryer.bottleCount : 0))),
+    updatedAt: Number(bt.updatedAt || base.updatedAt || 0)
+  };
+
+  // Fridge Stock (preserved intact even when add-on is OFF!)
+  const rawFridge = Array.isArray(raw.fridgeStock) ? raw.fridgeStock : [];
+  base.fridgeStock = rawFridge
+    .filter((b) => b && typeof b === "object")
+    .map((b) => {
+      const pumpedAt = Number(b.pumpedAt || b.ts || b.createdAt || Date.now());
+      return {
+        id: b.id ? String(b.id) : `bag_${pumpedAt}_${Number(b.ml || 0)}`,
+        ml: Number(b.ml || 0),
+        pumpedAt,
+        expiresAt: Number(b.expiresAt || (pumpedAt + base.config.fridgeExpiryHours * 3600000)),
+        by: b.by || "",
+        note: b.note || "",
+        updatedAt: Number(b.updatedAt || pumpedAt)
+      };
+    });
+
+  // Weights
+  const rawWeights = Array.isArray(raw.weights) ? raw.weights : [];
+  base.weights = rawWeights
+    .filter((w) => w && typeof w === "object")
+    .map((w) => {
+      const ts = Number(w.ts || w.date || Date.now());
+      return {
+        id: w.id ? String(w.id) : `wt_${ts}_${w.kg || w.weight}`,
+        kg: Number(w.kg !== undefined ? w.kg : (w.weight || 0)),
+        ts,
+        note: w.note || "",
+        by: w.by || "",
+        updatedAt: Number(w.updatedAt || ts)
+      };
+    });
+
+  // Todos
+  const rawTodos = Array.isArray(raw.todos) ? raw.todos : [];
+  base.todos = rawTodos
+    .filter((t) => t && typeof t === "object")
+    .map((t) => ({
+      id: t.id ? String(t.id) : `td_${(t.title || "").slice(0, 12)}_${t.createdAt || 0}`,
+      title: String(t.title || "Tugas"),
+      done: Boolean(t.done),
+      createdAt: Number(t.createdAt || Date.now()),
+      doneAt: t.doneAt ? Number(t.doneAt) : null,
+      by: t.by || "",
+      autoKey: t.autoKey || null,
+      updatedAt: Number(t.updatedAt || t.doneAt || t.createdAt || Date.now())
+    }));
+
+  // Travel Mode
+  const tr = raw.travelMode || {};
+  base.travelMode = {
+    active: Boolean(tr.active),
+    startedAt: tr.startedAt ? Number(tr.startedAt) : null,
+    expiresAt: tr.expiresAt ? Number(tr.expiresAt) : null,
+    hours: Number(tr.hours || 6),
+    note: tr.note || "",
+    updatedAt: Number(tr.updatedAt || tr.startedAt || 0)
+  };
+
+  // Telegram (preserved for watcher scripts)
+  const tg = raw.telegram || {};
+  base.telegram = {
+    botToken: String(tg.botToken || ""),
+    chatId: String(tg.chatId || "")
+  };
+
+  // Tombstones for deleted IDs (prune > 45 days)
+  const cutoff = Date.now() - 45 * 86400000;
+  const rawDel = raw.deletedIds && typeof raw.deletedIds === "object" ? raw.deletedIds : {};
+  Object.keys(rawDel).forEach((k) => {
+    const t = Number(rawDel[k] || 0);
+    if (t > cutoff) base.deletedIds[k] = t;
+  });
+
+  return base;
+}
+
+/* ============================================================================
+   SMART MERGE ENGINE (ANTI-TUMPANG-TINDIH & ANTI-HILANG HISTORY)
+   ============================================================================ */
+function mergeCollectionsById(localArr, remoteArr, deletedMap, sortKey = "ts", desc = true) {
+  const map = new Map();
+  const upsert = (item) => {
+    if (!item || !item.id) return;
+    const delTs = deletedMap[item.id] || 0;
+    const itemTs = Number(item.updatedAt || item[sortKey] || 0);
+    if (delTs && delTs >= itemTs) return; // Item was deliberately deleted more recently
+    const existing = map.get(item.id);
+    if (!existing) {
+      map.set(item.id, item);
+    } else {
+      const exTs = Number(existing.updatedAt || existing[sortKey] || 0);
+      if (itemTs >= exTs) map.set(item.id, item);
+    }
+  };
+  (remoteArr || []).forEach(upsert);
+  (localArr || []).forEach(upsert);
+  const out = Array.from(map.values());
+  out.sort((a, b) => {
+    const va = Number(a[sortKey] || 0);
+    const vb = Number(b[sortKey] || 0);
+    return desc ? vb - va : va - vb;
+  });
+  return out;
+}
+
+function mergeStates(localRaw, remoteRaw) {
+  const loc = normalizeState(localRaw);
+  const rem = normalizeState(remoteRaw);
+
+  // Merge tombstones (keep latest delete timestamp per ID)
+  const deletedIds = { ...rem.deletedIds };
+  Object.keys(loc.deletedIds).forEach((id) => {
+    deletedIds[id] = Math.max(deletedIds[id] || 0, loc.deletedIds[id]);
+  });
+
+  // Pick newer scalar blocks independently
+  const pickNewer = (a, b) => (Number(a.updatedAt || 0) >= Number(b.updatedAt || 0) ? a : b);
+  const newerRoot = loc.updatedAt >= rem.updatedAt ? loc : rem;
+
+  // Merge caregivers list without dropping anyone unexpectedly, while respecting newerRoot order
+  const mergedConfig = { ...newerRoot.config };
+  // Merge telegram non-empty fallback
+  const mergedTelegram = {
+    botToken: newerRoot.telegram.botToken || rem.telegram.botToken || loc.telegram.botToken || "",
+    chatId: newerRoot.telegram.chatId || rem.telegram.chatId || loc.telegram.chatId || ""
+  };
+
+  return {
+    schemaVersion: 2,
+    updatedAt: Math.max(loc.updatedAt, rem.updatedAt),
+    config: mergedConfig,
+    logs: mergeCollectionsById(loc.logs, rem.logs, deletedIds, "ts", true),
+    activeMilks: mergeCollectionsById(loc.activeMilks, rem.activeMilks, deletedIds, "startedAt", true),
+    fridgeStock: mergeCollectionsById(loc.fridgeStock, rem.fridgeStock, deletedIds, "pumpedAt", false),
+    weights: mergeCollectionsById(loc.weights, rem.weights, deletedIds, "ts", true),
+    todos: mergeCollectionsById(loc.todos, rem.todos, deletedIds, "createdAt", true),
+    pumping: pickNewer(loc.pumping, rem.pumping),
+    dryer: pickNewer(loc.dryer, rem.dryer),
+    sleep: pickNewer(loc.sleep, rem.sleep),
+    bottles: pickNewer(loc.bottles, rem.bottles),
+    travelMode: pickNewer(loc.travelMode, rem.travelMode),
+    telegram: mergedTelegram,
+    deletedIds
+  };
+}
+
+/* ============================================================================
+   LOCAL STORAGE & SUPABASE SYNC ENGINE
+   ============================================================================ */
+function getSbConfig() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS_SB_CFG) || "{}"); } catch {}
+  return {
+    url: (saved.url || DEFAULT_SUPABASE_URL || "").trim().replace(/\/+$/, ""),
+    anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+  };
+}
+function saveSbConfig(url, anonKey) {
+  localStorage.setItem(LS_SB_CFG, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
+}
+function isCloudConfigured() {
+  const c = getSbConfig();
+  return Boolean(c.url && c.anonKey && window.supabase);
+}
+function roomStorageKey(code) {
+  return `${LS_PREFIX}state_${code || "local"}`;
+}
+function saveLocalCache() {
+  if (!roomCode) return;
+  try {
+    localStorage.setItem(roomStorageKey(roomCode), JSON.stringify(state));
+  } catch (e) {
+    console.warn("localStorage save failed:", e);
+  }
+}
+function loadLocalCache(code) {
+  try {
+    const txt = localStorage.getItem(roomStorageKey(code));
+    if (!txt) return null;
+    return normalizeState(JSON.parse(txt));
+  } catch {
+    return null;
+  }
+}
+
+function setSyncBadge(status, labelOverride) {
+  syncStatus = status;
+  const dot = document.getElementById("sync-dot");
+  const lbl = document.getElementById("sync-lbl");
+  if (!dot || !lbl) return;
+  const map = {
+    local: { c: "var(--amber)", t: "Lokal" },
+    syncing: { c: "var(--indigo)", t: "Sync..." },
+    synced: { c: "var(--sage)", t: "Cloud" },
+    offline: { c: "var(--muted)", t: "Offline" },
+    error: { c: "var(--blush)", t: "Gagal" }
+  };
+  const cfg = map[status] || map.local;
+  dot.style.background = cfg.c;
+  lbl.textContent = labelOverride || cfg.t;
+}
+
+function initSupabaseClient() {
+  if (sbChannel && sbClient) {
+    try { sbClient.removeChannel(sbChannel); } catch {}
+    sbChannel = null;
+  }
+  const cfg = getSbConfig();
+  if (!cfg.url || !cfg.anonKey || !window.supabase) {
+    sbClient = null;
+    setSyncBadge("local");
+    return false;
+  }
+  try {
+    sbClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    return true;
+  } catch (e) {
+    console.error("Supabase init error:", e);
+    sbClient = null;
+    setSyncBadge("error");
+    return false;
+  }
+}
+
+// Supports both secure RPC (sera_get_room / sera_upsert_room) and direct table access
+async function fetchRoomFromCloud(code) {
+  if (!sbClient || !code) return { exists: false, data: null };
+  // Try secure RPC first unless known disabled
+  if (useRpcMode !== false) {
+    const rpcRes = await sbClient.rpc("sera_get_room", { p_room_code: code });
+    if (!rpcRes.error) {
+      useRpcMode = true;
+      const row = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+      if (row && row.state && Object.keys(row.state).length) {
+        return { exists: true, data: row.state, updatedAt: row.updated_at };
+      }
+      return { exists: false, data: null };
+    }
+    // If function doesn't exist, fall back to direct table
+    if (String(rpcRes.error.message || "").toLowerCase().includes("function") || rpcRes.error.code === "PGRST202") {
+      useRpcMode = false;
+    } else {
+      throw rpcRes.error;
+    }
+  }
+  const { data, error } = await sbClient
+    .from("sera_rooms")
+    .select("room_code, state, updated_at")
+    .eq("room_code", code)
+    .maybeSingle();
+  if (error) throw error;
+  if (data && data.state && Object.keys(data.state).length) {
+    return { exists: true, data: data.state, updatedAt: data.updated_at };
+  }
+  return { exists: false, data: null };
+}
+
+async function writeRoomToCloud(code, payloadState) {
+  if (!sbClient || !code) return;
+  const ts = Date.now();
+  payloadState.updatedAt = Math.max(payloadState.updatedAt || 0, ts);
+
+  if (useRpcMode !== false) {
+    const rpcRes = await sbClient.rpc("sera_upsert_room", {
+      p_room_code: code,
+      p_state: payloadState,
+      p_updated_at: payloadState.updatedAt
+    });
+    if (!rpcRes.error) {
+      useRpcMode = true;
+      return;
+    }
+    if (String(rpcRes.error.message || "").toLowerCase().includes("function") || rpcRes.error.code === "PGRST202") {
+      useRpcMode = false;
+    } else {
+      throw rpcRes.error;
+    }
+  }
+  const { error } = await sbClient
+    .from("sera_rooms")
+    .upsert({
+      room_code: code,
+      state: payloadState,
+      updated_at: payloadState.updatedAt
+    }, { onConflict: "room_code" });
+  if (error) throw error;
+}
+
+async function pullAndMergeCloud(silent = false) {
+  if (!sbClient || !roomCode) {
+    setSyncBadge("local");
+    return false;
+  }
+  if (!navigator.onLine) {
+    setSyncBadge("offline");
+    return false;
+  }
+  setSyncBadge("syncing");
+  try {
+    const remote = await fetchRoomFromCloud(roomCode);
+    isHydratedFromCloud = true;
+    if (remote.exists && remote.data) {
+      const hasLocalData = state.updatedAt > 0 || state.logs.length > 0;
+      state = hasLocalData ? mergeStates(state, remote.data) : normalizeState(remote.data);
+      saveLocalCache();
+      // Ensure currentUser is valid
+      if (!currentUser || !state.config.caregivers.includes(currentUser)) {
+        if (state.config.caregivers.length) {
+          // Keep existing if user explicitly chose a custom name, else default to first
+          if (!currentUser) currentUser = state.config.caregivers[0];
+        }
+      }
+      render();
+    } else if (state.updatedAt > 0) {
+      // Room doesn't exist in cloud yet, push our initial room state
+      await writeRoomToCloud(roomCode, state);
+    }
+    setSyncBadge("synced");
+    if (!silent) showToast("Tersinkron dengan Cloud ✓", "var(--sage)");
+    return true;
+  } catch (e) {
+    console.error("Cloud pull error:", e);
+    setSyncBadge("error");
+    if (!silent) showToast("Gagal sync: " + (e.message || "cek koneksi"), "var(--blush)");
+    return false;
+  }
+}
+
+function schedulePushToCloud() {
+  saveLocalCache();
+  if (!sbClient || !roomCode) return;
+  if (!isHydratedFromCloud) return; // NEVER push before first pull completes!
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => {
+    flushPushToCloud();
+  }, 450);
+}
+
+async function flushPushToCloud(forceReplace = false) {
+  if (!sbClient || !roomCode) return;
+  if (!navigator.onLine) {
+    setSyncBadge("offline");
+    return;
+  }
+  if (isPushing) {
+    pendingPush = true;
+    return;
+  }
+  isPushing = true;
+  setSyncBadge("syncing");
+  try {
+    // Pull-Before-Push Anti-Overwrite Guard (unless explicit Clean Replace)
+    if (!forceReplace) {
+      const remote = await fetchRoomFromCloud(roomCode);
+      if (remote.exists && remote.data) {
+        state = mergeStates(state, remote.data);
+        saveLocalCache();
+      }
+    }
+    await writeRoomToCloud(roomCode, state);
+    setSyncBadge("synced");
+    render();
+  } catch (e) {
+    console.error("Cloud push error:", e);
+    setSyncBadge("error");
+  } finally {
+    isPushing = false;
+    if (pendingPush) {
+      pendingPush = false;
+      flushPushToCloud(false);
+    }
+  }
+}
+
+function subscribeRealtime() {
+  if (!sbClient || !roomCode) return;
+  if (sbChannel) {
+    try { sbClient.removeChannel(sbChannel); } catch {}
+  }
+  sbChannel = sbClient
+    .channel(`room_${roomCode}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "sera_rooms", filter: `room_code=eq.${roomCode}` },
+      (payload) => {
+        const rec = payload.new;
+        if (!rec || !rec.state) return;
+        // Ignore echo if exact same timestamp
+        if (Number(rec.updated_at) === Number(state.updatedAt)) return;
+        state = mergeStates(state, rec.state);
+        saveLocalCache();
+        setSyncBadge("synced");
+        render();
+      }
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") setSyncBadge("synced");
+    });
+}
+
+async function manualSync() {
+  if (!isCloudConfigured()) {
+    openSettingsModal("cloud");
+    return;
+  }
+  const ok = await pullAndMergeCloud(false);
+  if (ok && state.updatedAt > 0) {
+    await flushPushToCloud(false);
+  }
+}
+
+/* ============================================================================
+   STATE MUTATION & UNDO SYSTEM
+   ============================================================================ */
+function pushUndoSnapshot(label) {
+  undoStack.push({
+    label,
+    snapshot: JSON.stringify(state)
+  });
+  if (undoStack.length > 15) undoStack.shift();
+  updateUndoBadge();
+}
+function updateUndoBadge() {
+  const btn = document.getElementById("undo-hdr-btn");
+  const cnt = document.getElementById("undo-cnt");
+  if (!btn || !cnt) return;
+  if (undoStack.length > 0) {
+    btn.classList.remove("hidden");
+    cnt.textContent = String(undoStack.length);
+  } else {
+    btn.classList.add("hidden");
+  }
+}
+function mutate(undoLabel, fn, toastMsg) {
+  if (undoLabel) pushUndoSnapshot(undoLabel);
+  fn();
+  state.updatedAt = Date.now();
+  saveLocalCache();
+  render();
+  schedulePushToCloud();
+  if (toastMsg) showToast(toastMsg, "var(--sage)", Boolean(undoLabel));
+}
+function doUndo() {
+  if (!undoStack.length) return;
+  const last = undoStack.pop();
+  try {
+    const restored = normalizeState(JSON.parse(last.snapshot));
+    restored.updatedAt = Date.now();
+    state = restored;
+    saveLocalCache();
+    updateUndoBadge();
+    render();
+    // Force overwrite so undone item doesn't immediately re-merge from cloud
+    flushPushToCloud(true);
+    showToast(`Undo: ${last.label}`, "var(--amber)", false);
+  } catch (e) {
+    console.error("Undo failed:", e);
+  }
+}
+
+function markDeleted(id) {
+  if (!id) return;
+  state.deletedIds[id] = Date.now();
+}
+
+function showToast(msg, dotColor = "var(--sage)", allowUndo = false) {
+  const el = document.getElementById("toast");
+  const dot = document.getElementById("toast-dot");
+  const txt = document.getElementById("toast-msg");
+  const ubtn = document.getElementById("toast-undo");
+  if (!el) return;
+  dot.style.background = dotColor;
+  txt.textContent = msg;
+  ubtn.classList.toggle("hidden", !allowUndo || !undoStack.length);
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
+}
+
+/* ============================================================================
+   AUTO TO-DO HELPERS & FRIDGE STOCK HELPERS
+   ============================================================================ */
+function ensureAutoTodo(autoKey, title) {
+  const exists = state.todos.find((t) => !t.done && (t.autoKey === autoKey || t.title.toLowerCase() === title.toLowerCase()));
+  if (exists) {
+    exists.updatedAt = Date.now();
+    return;
+  }
+  state.todos.unshift({
+    id: uid("td"),
+    title,
+    done: false,
+    createdAt: Date.now(),
+    doneAt: null,
+    by: currentUser,
+    autoKey,
+    updatedAt: Date.now()
+  });
+}
+
+function completeAutoTodo(autoKey, keyword) {
+  const now = Date.now();
+  state.todos.forEach((t) => {
+    if (!t.done && (t.autoKey === autoKey || (keyword && t.title.toLowerCase().includes(keyword)))) {
+      t.done = true;
+      t.doneAt = now;
+      t.by = currentUser;
+      t.updatedAt = now;
+    }
+  });
+}
+
+function getFridgePartitions() {
+  const now = Date.now();
+  const active = [];
+  const expired = [];
+  state.fridgeStock.forEach((b) => {
+    const exp = b.expiresAt || (b.pumpedAt + (state.config.fridgeExpiryHours || 72) * 3600000);
+    if (exp <= now) expired.push(b);
+    else active.push(b);
+  });
+  active.sort((a, b) => a.pumpedAt - b.pumpedAt); // FIFO: terlama di depan
+  expired.sort((a, b) => a.pumpedAt - b.pumpedAt);
+  return { active, expired };
+}
+
+/* ============================================================================
+   DAILY STATS & REKAP DSA CALCULATION
+   ============================================================================ */
+function computeRangeStats(startTs, endTs) {
+  const rangeLogs = state.logs.filter((l) => l.ts >= startTs && l.ts < endTs);
+  let milkMl = 0, bottleFeeds = 0, dbfCount = 0;
+  let babCount = 0, bakCount = 0, diaperCount = 0;
+  let sleepMin = 0, napCount = 0;
+  let pumpMl = 0, pumpCount = 0;
+  let gumohCount = 0, mandiCount = 0;
+  let vitToday = null;
+  let latestTemp = null;
+
+  rangeLogs.forEach((l) => {
+    if (l.type === "minum") {
+      milkMl += Number(l.ml || 0);
+      bottleFeeds++;
+    } else if (l.type === "dbf") {
+      dbfCount++;
+    } else if (l.type === "diaper") {
+      diaperCount++;
+      if (l.kind === "bab" || l.kind === "both" || l.bab) babCount++;
+      if (l.kind === "bak" || l.kind === "both" || l.bak) bakCount++;
+    } else if (l.type === "sleep") {
+      sleepMin += Number(l.durationMin || 0);
+      napCount++;
+    } else if (l.type === "pumping") {
+      pumpMl += Number(l.ml || 0);
+      pumpCount++;
+    } else if (l.type === "gumoh") {
+      gumohCount++;
+    } else if (l.type === "mandi") {
+      mandiCount++;
+    } else if (l.type === "vitamin") {
+      if (!vitToday || l.ts > vitToday.ts) vitToday = l;
+    } else if (l.type === "temp") {
+      if (!latestTemp || l.ts > latestTemp.ts) latestTemp = l;
+    }
+  });
+
+  return {
+    milkMl, bottleFeeds, dbfCount,
+    babCount, bakCount, diaperCount,
+    sleepMin, napCount,
+    pumpMl, pumpCount,
+    gumohCount, mandiCount,
+    vitToday, latestTemp,
+    logs: rangeLogs
+  };
+}
+
+function getTodayStats() {
+  return computeRangeStats(startOfDay(0), startOfDay(1));
+}
+
+function generateDsaReportData(days = 7) {
+  const rows = [];
+  let totMilk = 0, totBtl = 0, totDbf = 0, totDiaper = 0, totBab = 0, totBak = 0, totSleep = 0, totGumoh = 0, totVit = 0;
+  const temps = [];
+  for (let i = 0; i < days; i++) {
+    const s = startOfDay(-i);
+    const e = startOfDay(-i + 1);
+    const st = computeRangeStats(s, e);
+    rows.push({ dateTs: s, ...st });
+    totMilk += st.milkMl;
+    totBtl += st.bottleFeeds;
+    totDbf += st.dbfCount;
+    totDiaper += st.diaperCount;
+    totBab += st.babCount;
+    totBak += st.bakCount;
+    totSleep += st.sleepMin;
+    totGumoh += st.gumohCount;
+    if (st.vitToday) totVit++;
+    st.logs.filter((l) => l.type === "temp").forEach((t) => temps.push(t));
+  }
+  const activeDays = Math.max(1, rows.filter((r) => r.logs.length > 0).length);
+  const sortedWeights = [...state.weights].sort((a, b) => b.ts - a.ts);
+  return {
+    days,
+    activeDays,
+    rows,
+    avgMilk: Math.round(totMilk / activeDays),
+    avgBtl: (totBtl / activeDays).toFixed(1),
+    avgDbf: (totDbf / activeDays).toFixed(1),
+    avgDiaper: (totDiaper / activeDays).toFixed(1),
+    avgBab: (totBab / activeDays).toFixed(1),
+    avgBak: (totBak / activeDays).toFixed(1),
+    avgSleepMin: Math.round(totSleep / activeDays),
+    totGumoh,
+    totVit,
+    temps,
+    latestWeight: sortedWeights[0] || null,
+    prevWeight: sortedWeights[1] || null
+  };
+}
+
+function buildDsaTextSummary(days = 7) {
+  const r = generateDsaReportData(days);
+  const baby = state.config.babyName;
+  const lines = [
+    `📋 REKAP KONTROL DSA — ${baby.toUpperCase()}`,
+    `Periode: ${days} hari terakhir (tercatat ${r.activeDays} hari aktif)`,
+    ``,
+    `🍼 Rata-rata Susu: ${r.avgMilk} ml/hari (${r.avgBtl}x botol, ${r.avgDbf}x DBF)`,
+    `🧷 Rata-rata Popok: ${r.avgDiaper}x/hari (BAB ${r.avgBab}x, BAK ${r.avgBak}x)`,
+    `🌙 Rata-rata Tidur: ${fmtDurationMin(r.avgSleepMin)}/hari`,
+    `💧 Gumoh (${days} hari): ${r.totGumoh}x`,
+    `💊 ${state.config.dailyVitName}: tercatat ${r.totVit}/${days} hari`
+  ];
+  if (r.latestWeight) {
+    let wLine = `⚖️ Berat Terbaru: ${r.latestWeight.kg} kg (${fmtDateShort(r.latestWeight.ts)})`;
+    if (r.prevWeight) {
+      const diff = (r.latestWeight.kg - r.prevWeight.kg).toFixed(2);
+      wLine += ` [${Number(diff) >= 0 ? "+" : ""}${diff} kg dari ${r.prevWeight.kg} kg]`;
+    }
+    lines.push(wLine);
+  }
+  if (r.temps.length) {
+    const maxT = Math.max(...r.temps.map((t) => Number(t.temp || 0)));
+    lines.push(`🌡️ Catatan Suhu: ${r.temps.length}x (tertinggi ${maxT.toFixed(1)}°C)`);
+  }
+  lines.push(``, `Rincian Harian:`);
+  r.rows.forEach((d) => {
+    if (!d.logs.length) return;
+    lines.push(`• ${fmtDateShort(d.dateTs)}: ${d.milkMl} ml (${d.bottleFeeds} btl, ${d.dbfCount} DBF) | BAB ${d.babCount}, BAK ${d.bakCount} | Tidur ${fmtDurationMin(d.sleepMin)}${d.gumohCount ? ` | Gumoh ${d.gumohCount}x` : ""}`);
+  });
+  return lines.join("\n");
+}
+
+/* ============================================================================
+   RENDERING: ONBOARDING & MAIN APP
+   ============================================================================ */
+function render() {
+  const obEl = document.getElementById("onboarding-view");
+  const mainEl = document.getElementById("main-app");
+  if (!roomCode) {
+    obEl.classList.remove("hidden");
+    mainEl.classList.add("hidden");
+    renderOnboarding();
+    return;
+  }
+  obEl.classList.add("hidden");
+  mainEl.classList.remove("hidden");
+
+  // Header updates
+  document.getElementById("hdr-sub").textContent = `${state.config.babyName} • Halo ${currentUser || state.config.caregivers[0] || ""}`;
+  document.getElementById("user-lbl").textContent = `HP: ${currentUser || state.config.caregivers[0] || "Pilih"}`;
+
+  // Travel button pill
+  const tBtn = document.getElementById("travel-btn");
+  if (state.travelMode.active && state.travelMode.expiresAt) {
+    const rem = state.travelMode.expiresAt - Date.now();
+    tBtn.className = rem <= 3600000 ? "pill pill-blush pulse-b" : "pill pill-amber";
+    tBtn.innerHTML = `🧊 <span id="t-travel">${rem > 0 ? fmtDurationMs(rem) : "Habis!"}</span>`;
+  } else {
+    tBtn.className = "pill";
+    tBtn.textContent = "🧳 Bepergian";
+  }
+
+  // Bottom nav state
+  ["beranda", "bayi", "riwayat", "tugas"].forEach((t) => {
+    const b = document.getElementById(`nav-${t}`);
+    if (b) b.classList.toggle("active", activeTab === t);
+  });
+  const undoneTodos = state.todos.filter((t) => !t.done).length;
+  const badge = document.getElementById("todo-nav-badge");
+  badge.textContent = String(undoneTodos);
+  badge.classList.toggle("hidden", undoneTodos === 0);
+
+  updateUndoBadge();
+
+  // Render active tab
+  const main = document.getElementById("main");
+  if (activeTab === "beranda") main.innerHTML = renderBeranda();
+  else if (activeTab === "bayi") main.innerHTML = renderBayi();
+  else if (activeTab === "riwayat") main.innerHTML = renderRiwayat();
+  else if (activeTab === "tugas") main.innerHTML = renderTugas();
+}
+
+function renderOnboarding() {
+  const cloudReady = isCloudConfigured();
+  document.getElementById("onboarding-view").innerHTML = `
+    <div class="col" style="align-items:center;text-align:center;gap:8px;margin-bottom:6px">
+      <div style="width:58px;height:58px;border-radius:18px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <path d="M40.5 14.5C37.5 9.8 31.8 7.5 26.2 9.2C20.2 11 16.5 16.8 16.5 23.2C16.5 28.8 12.2 33.4 13.8 40.5C15.4 47.6 22.8 54.5 32.8 54.5C42.2 54.5 49.2 48.2 49.5 40.2C49.7 34.4 45.2 31.2 40.2 32.2" stroke="#6B8F71" stroke-width="3.8" stroke-linecap="round"></path>
+          <path d="M35.5 13.5C38.5 15.2 39.8 18.8 38.2 21.8C37.2 23.6 35.2 24.4 33.8 25.8" stroke="#6B8F71" stroke-width="3.2" stroke-linecap="round"></path>
+          <circle cx="42.5" cy="28.2" r="5.4" fill="#D98880" fill-opacity=".22" stroke="#D98880" stroke-width="3"></circle>
+          <path d="M31.5 36.5C34.2 33.8 39.2 33.8 42.5 36.8C45.2 39.2 44.8 43.8 41.2 45.8C37.5 47.8 31.8 46.5 29.8 42.5C28.8 40.5 29.5 38.2 31.5 36.5Z" fill="#D98880" fill-opacity=".25" stroke="#D98880" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <h1 class="serif" style="font-size:28px;color:var(--sage)">Sera</h1>
+      <p class="xs muted" style="max-width:300px">Tracker harian bayi &amp; pengasuh tanpa login rumit. Sinkron instan antar HP Mama, Papa, dan pengasuh.</p>
+      <span class="badge" style="background:${cloudReady ? "var(--sage-soft);color:var(--sage-d)" : "var(--amber-soft);color:var(--amber-d)"}">
+        ${cloudReady ? "● Cloud Supabase Siap" : "● Mode Lokal (Cloud bisa disambung di Pengaturan)"}
+      </span>
+    </div>
+
+    <div class="card col">
+      <p class="xs xbold">Buat Ruang Keluarga Baru</p>
+      <p class="xxs muted">Mulai dari ruang bersih kosong, langsung dapat Secret Room Link untuk pasangan atau pengasuh.</p>
+      <div>
+        <label class="lbl">Nama Bayi</label>
+        <input id="ob-baby" class="inp" placeholder="Contoh: Baby Sera" value="Baby Sera">
+      </div>
+      <div>
+        <label class="lbl">Daftar Pengasuh (pisahkan dengan koma)</label>
+        <input id="ob-caregivers" class="inp" placeholder="Mama, Papa, Suster" value="Bobby, Jessy">
+      </div>
+      <div>
+        <label class="lbl">HP ini dipakai siapa?</label>
+        <input id="ob-me" class="inp" placeholder="Contoh: Bobby" value="Bobby">
+      </div>
+      <button class="btn btn-lg btn-sage" onclick="createNewRoomFromOnboarding()">✨ Buat Ruang Keluarga</button>
+    </div>
+
+    <div class="card col">
+      <p class="xs xbold">Gabung Ruang Keluarga</p>
+      <p class="xxs muted">Sudah punya kode ruang atau link undangan dari pasangan?</p>
+      <input id="ob-join-code" class="inp" placeholder="Tempel kode (misal: sera-xxxx-xxxx) atau URL">
+      <button class="btn btn-lg btn-soft" onclick="joinRoomFromOnboarding()">🔗 Gabung Ruang</button>
+    </div>
+
+    <button class="xs muted bold" style="text-align:center;padding:6px" onclick="openCloudConfigModal()">⚙️ Konfigurasi URL &amp; Key Supabase</button>
+  `;
+}
+
+async function createNewRoomFromOnboarding() {
+  const baby = (document.getElementById("ob-baby").value || "Baby Sera").trim();
+  const cgs = (document.getElementById("ob-caregivers").value || "Mama, Papa")
+    .split(",").map((s) => s.trim()).filter(Boolean);
+  const me = (document.getElementById("ob-me").value || cgs[0] || "Orang Tua").trim();
+  if (!cgs.includes(me)) cgs.unshift(me);
+
+  const code = generateRoomCode();
+  roomCode = code;
+  currentUser = me;
+  state = createEmptyState(baby, cgs);
+  state.updatedAt = Date.now();
+  isHydratedFromCloud = true;
+
+  localStorage.setItem(LS_ROOM_KEY, roomCode);
+  localStorage.setItem(LS_USER_KEY, currentUser);
+  saveLocalCache();
+  updateUrlRoom(roomCode);
+
+  if (initSupabaseClient()) {
+    subscribeRealtime();
+    await flushPushToCloud(true);
+  }
+  render();
+  showToast("Ruang keluarga berhasil dibuat! 🎉", "var(--sage)");
+}
+
+function extractRoomCode(input) {
+  const s = String(input || "").trim();
+  if (!s) return "";
+  try {
+    if (s.includes("http") || s.includes("room=")) {
+      const u = new URL(s.startsWith("http") ? s : "https://x.local/?" + s.split("?").pop());
+      const r = u.searchParams.get("room");
+      if (r) return r.trim().toLowerCase();
+    }
+  } catch {}
+  return s.replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase();
+}
+
+async function joinRoomFromOnboarding() {
+  const raw = document.getElementById("ob-join-code").value;
+  const code = extractRoomCode(raw);
+  if (!code || code.length < 4) {
+    showToast("Masukkan kode ruang yang valid.", "var(--blush)");
+    return;
+  }
+  await enterRoom(code, true);
+}
+
+async function enterRoom(code, askWhoIfNeeded = false) {
+  roomCode = code;
+  localStorage.setItem(LS_ROOM_KEY, roomCode);
+  updateUrlRoom(roomCode);
+
+  const cached = loadLocalCache(roomCode);
+  state = cached || createEmptyState();
+  isHydratedFromCloud = !isCloudConfigured();
+
+  render();
+
+  if (initSupabaseClient()) {
+    await pullAndMergeCloud(true);
+    subscribeRealtime();
+  }
+
+  if (askWhoIfNeeded || !currentUser || !state.config.caregivers.includes(currentUser)) {
+    openCaregiverPicker(true);
+  }
+}
+
+function updateUrlRoom(code) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", code);
+    window.history.replaceState({}, "", url.toString());
+  } catch {}
+}
+
+/* ============================================================================
+   TAB 1: BERANDA
+   ============================================================================ */
+function renderBeranda() {
+  const st = getTodayStats();
+  const hidePump = devicePrefs.hidePumping;
+  const now = Date.now();
+  const html = [];
+
+  // 1. Active Alert Banners: Pumping Prep H-1 Jam & Pumping Due
+  if (!hidePump && !state.pumping.active && state.pumping.nextPumpingAt) {
+    const diffMin = (state.pumping.nextPumpingAt - now) / 60000;
+    const undoneWashPump = state.todos.find((t) => !t.done && t.title.toLowerCase().includes("cuci") && t.title.toLowerCase().includes("pumping"));
+    if (diffMin <= 0) {
+      html.push(`
+        <div class="card-blush row between pulse-b">
+          <div>
+            <p class="xs xbold">🍼 Waktunya Pumping!</p>
+            <p class="xxs" style="opacity:.9">Jadwal ${fmtTime(state.pumping.nextPumpingAt)} (telat ${Math.abs(Math.floor(diffMin))} mnt)</p>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-sm btn-ghost-w" onclick="snoozePumping(15)">+15m</button>
+            <button class="btn btn-sm" style="background:#fff;color:var(--blush-d)" onclick="startPumpingNow()">Mulai</button>
+          </div>
+        </div>
+      `);
+    } else if (diffMin <= 60 && (undoneWashPump || (state.dryer.active && state.dryer.hasPump))) {
+      const note = undoneWashPump ? "Alat pumping belum dicuci." : "Alat pumping masih di dalam dryer.";
+      html.push(`
+        <div class="card-amber row between">
+          <div>
+            <p class="xs xbold" style="color:var(--amber-d)">⏰ ${Math.ceil(diffMin)} Mnt Lagi Pumping</p>
+            <p class="xxs muted">${note}</p>
+          </div>
+          ${undoneWashPump ? `<button class="btn btn-sm btn-amber" onclick="toggleTodo('${esc(undoneWashPump.id)}')">Sudah Dicuci ✓</button>` : ""}
+        </div>
+      `);
+    }
+  }
+
+  // 2. Active Timers: Susu Aktif, Pumping Berjalan, Tidur Berjalan, Dryer Berjalan
+  state.activeMilks.forEach((m) => {
+    const rem = m.expiresAt - now;
+    const expired = rem <= 0;
+    const warn = !expired && rem <= 15 * 60000;
+    const cls = expired ? "card-blush pulse-b" : (warn ? "card-amber" : "card-sage");
+    const txtColor = warn ? "color:var(--ink)" : "";
+    const mutedStyle = warn ? "color:var(--amber-d)" : "opacity:.88";
+    const btnGhost = warn ? "btn-soft" : "btn-ghost-w";
+    const btnMain = warn ? "btn-amber" : "";
+    const btnMainStyle = warn ? "" : `background:#fff;color:${expired ? "var(--blush-d)" : "var(--sage-d)"}`;
+    html.push(`
+      <section class="${cls} col" style="gap:8px;${txtColor}">
+        <div class="row between">
+          <div class="row">
+            <span class="badge" style="background:rgba(255,255,255,.22);${warn ? "background:rgba(212,154,85,.2);color:var(--amber-d)" : ""}">
+              ${m.source === "fresh" ? "🍼 Susu Baru (4j)" : "❄️ Susu Kulkas (2j)"}
+            </span>
+            <span class="xxs" style="${mutedStyle}">Mulai ${fmtTime(m.startedAt)}</span>
+          </div>
+          <button class="btn btn-sm ${btnGhost}" onclick="openEditActiveMilkModal('${esc(m.id)}')">Edit</button>
+        </div>
+        <div class="row between">
+          <div>
+            <p class="xbold" style="font-size:20px">${m.remainingMl} ml <span class="xs" style="font-weight:600;${mutedStyle}">/ ${m.ml} ml</span></p>
+            ${m.note ? `<p class="xxs" style="${mutedStyle}">Catatan: ${esc(m.note)}</p>` : ""}
+          </div>
+          <div style="text-align:right">
+            <p class="xxs" style="${mutedStyle}">${expired ? "SUDAH EXPIRED" : "SISA AMAN"}</p>
+            <p class="mono xbold" style="font-size:18px" data-timer-milk="${esc(m.id)}">${expired ? "EXPIRED" : fmtDurationMs(rem)}</p>
+          </div>
+        </div>
+        <div class="g3">
+          <button class="btn btn-sm ${btnMain}" style="${btnMainStyle}" onclick="finishMilk('${esc(m.id)}', true)">✓ Habis</button>
+          <button class="btn btn-sm ${btnGhost}" onclick="openPartialMilkModal('${esc(m.id)}')">Sebagian</button>
+          <button class="btn btn-sm ${btnGhost}" onclick="discardMilk('${esc(m.id)}')">🗑 Buang</button>
+        </div>
+      </section>
+    `);
+  });
+
+  if (!hidePump && state.pumping.active && state.pumping.startedAt) {
+    html.push(`
+      <section class="card-blush col" style="gap:8px">
+        <div class="row between">
+          <div>
+            <p class="xxs" style="opacity:.88">PUMPING BERJALAN • Mulai ${fmtTime(state.pumping.startedAt)}</p>
+            <p class="mono xbold" style="font-size:22px" id="t-pump-live">${fmtDurationMs(now - state.pumping.startedAt)}</p>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-sm btn-ghost-w" onclick="openEditActivePumpingModal()">Edit</button>
+            <button class="btn btn-sm" style="background:#fff;color:var(--blush-d)" onclick="openFinishPumpingModal()">Selesai ✓</button>
+          </div>
+        </div>
+        ${state.pumping.note ? `<p class="xxs" style="opacity:.9">Catatan: ${esc(state.pumping.note)}</p>` : ""}
+      </section>
+    `);
+  }
+
+  if (state.sleep.active && state.sleep.startedAt) {
+    html.push(`
+      <section class="card-indigo col" style="gap:8px">
+        <div class="row between">
+          <div>
+            <p class="xxs" style="opacity:.88">${state.sleep.kind === "night" ? "TIDUR MALAM" : "TIDUR SIANG"} • Mulai ${fmtTime(state.sleep.startedAt)}</p>
+            <p class="mono xbold" style="font-size:22px" id="t-sleep-live">${fmtDurationMs(now - state.sleep.startedAt)}</p>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-sm btn-ghost-w" onclick="openEditActiveSleepModal()">Edit</button>
+            <button class="btn btn-sm" style="background:#fff;color:var(--indigo-d)" onclick="finishSleepNow()">Bangun ☀️</button>
+          </div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (state.dryer.active && state.dryer.endsAt) {
+    const rem = state.dryer.endsAt - now;
+    const done = rem <= 0;
+    html.push(`
+      <section class="${done ? "card-amber" : "card-ink"} col" style="gap:8px">
+        <div class="row between">
+          <div>
+            <p class="xxs" style="${done ? "color:var(--amber-d)" : "opacity:.8"}">${done ? "✅ DRYER SELESAI — SIAP DIRAKIT" : "♨️ DRYER / STERILIZER BERJALAN"}</p>
+            <p class="mono xbold" style="font-size:19px" id="t-dryer-live">${done ? "Selesai!" : fmtDurationMs(rem)}</p>
+            <p class="xxs" style="${done ? "color:var(--muted)" : "opacity:.78"}">${state.dryer.bottleCount} botol${state.dryer.hasPump ? " + alat pumping" : ""}</p>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-sm ${done ? "btn-soft" : "btn-ghost-w"}" onclick="openEditDryerModal()">Edit</button>
+            <button class="btn btn-sm ${done ? "btn-sage" : "btn-sage"}" onclick="finishDryerNow()">Sudah Dirakit ✓</button>
+          </div>
+        </div>
+      </section>
+    `);
+  }
+
+  // 3. Summary Metric Grid (2x2 or 3 cards if Pumping hidden on this phone)
+  const metricCards = [
+    `<div class="card-sm row" style="cursor:pointer" onclick="setTab('riwayat','minum')">
+      <div class="act-ico" style="background:var(--sage-soft);color:var(--sage)">${ICONS.bottle}</div>
+      <div class="trunc"><p class="xxs muted bold">SUSU DIMINUM</p><p class="xbold" style="font-size:14px">${st.milkMl} ml</p><p class="xxs" style="color:var(--blush-d)">${st.bottleFeeds}x btl${!hidePump ? ` • ${st.dbfCount}x DBF` : ""}</p></div>
+    </div>`,
+    `<div class="card-sm row" style="cursor:pointer" onclick="setTab('riwayat','diaper')">
+      <div class="act-ico" style="background:var(--blush-soft);color:var(--blush-d)">${ICONS.diaper}</div>
+      <div class="trunc"><p class="xxs muted bold">POPOK HARI INI</p><p class="xbold" style="font-size:14px">${st.babCount}x BAB</p><p class="xxs muted">${st.diaperCount} popok • ${st.bakCount} BAK</p></div>
+    </div>`,
+    `<div class="card-sm row" style="cursor:pointer" onclick="setTab('riwayat','sleep')">
+      <div class="act-ico" style="background:var(--indigo-soft);color:var(--indigo)">${ICONS.moon}</div>
+      <div class="trunc"><p class="xxs muted bold">TIDUR HARI INI</p><p class="xbold" style="font-size:14px">${fmtDurationMin(st.sleepMin)}</p><p class="xxs muted">${st.napCount}x sesi</p></div>
+    </div>`
+  ];
+  if (!hidePump) {
+    metricCards.push(`
+      <div class="card-sm row" style="cursor:pointer" onclick="setTab('riwayat','pumping')">
+        <div class="act-ico" style="background:var(--amber-soft);color:var(--amber-d)">${ICONS.clock}</div>
+        <div class="trunc"><p class="xxs muted bold">PUMPING</p><p class="xbold" style="font-size:14px">${st.pumpMl} ml</p><p class="xxs" style="color:var(--sage)">${state.pumping.nextPumpingAt ? "Next " + fmtTime(state.pumping.nextPumpingAt) : `${st.pumpCount}x sesi`}</p></div>
+      </div>
+    `);
+  } else {
+    metricCards.push(`
+      <div class="card-sm row" style="cursor:pointer" onclick="openHealthModal()">
+        <div class="act-ico" style="background:var(--amber-soft);color:var(--amber-d)">💊</div>
+        <div class="trunc"><p class="xxs muted bold">${esc(state.config.dailyVitName.toUpperCase())}</p><p class="xbold" style="font-size:14px">${st.vitToday ? "Sudah ✓" : "Belum"}</p><p class="xxs muted">${st.vitToday ? fmtTime(st.vitToday.ts) + " • " + esc(st.vitToday.by) : "Tap catat"}</p></div>
+      </div>
+    `);
+  }
+  html.push(`<section class="g2">${metricCards.join("")}</section>`);
+
+  // 4. Next Pumping Bar (only if not hidden and not active)
+  if (!hidePump && !state.pumping.active && state.pumping.nextPumpingAt) {
+    const rem = state.pumping.nextPumpingAt - now;
+    html.push(`
+      <div class="card-sm row between" style="background:var(--sage-soft);border-color:rgba(107,143,113,.3);cursor:pointer" onclick="openEditNextPumpModal()">
+        <span class="xs bold" style="color:var(--sage-d)">Jadwal Pumping Berikutnya: <b>${fmtTime(state.pumping.nextPumpingAt)}</b></span>
+        <span class="mono xs xbold" id="t-nextp" style="color:var(--sage-d)">${rem > 0 ? fmtDurationMs(rem) : "Waktunya!"}</span>
+      </div>
+    `);
+  }
+
+  // 5. Daily Vitamin & Temp Strip (quick health visibility so parents never double-dose)
+  if (!hidePump) {
+    html.push(`
+      <div class="card-sm row between">
+        <div class="row trunc" style="cursor:pointer" onclick="quickToggleVitamin()">
+          <span class="chk ${st.vitToday ? "on" : ""}">${st.vitToday ? "✓" : ""}</span>
+          <div class="trunc">
+            <p class="xs bold trunc">${esc(state.config.dailyVitName)} ${st.vitToday ? `(${fmtTime(st.vitToday.ts)} • ${esc(st.vitToday.by)})` : "— Belum diberikan"}</p>
+            ${st.latestTemp ? `<p class="xxs muted">Suhu terakhir: <b style="color:${st.latestTemp.temp >= 37.5 ? "var(--blush-d)" : "var(--sage-d)"}">${Number(st.latestTemp.temp).toFixed(1)}°C</b> (${fmtTime(st.latestTemp.ts)})</p>` : ""}
+          </div>
+        </div>
+        <button class="pill" onclick="openHealthModal()">🌡️ Kesehatan</button>
+      </div>
+    `);
+  }
+
+  // 6. Catat Aktivitas Section
+  const milkSubtitle = state.config.fridgeAddonEnabled ? "FIFO / Fresh" : "Baru 4j / Kulkas 2j";
+  html.push(`
+    <section class="col">
+      <span class="sec-title">Catat Aktivitas</span>
+      <div class="g2">
+        <button class="act-card" onclick="openPrepareMilkModal()">
+          <div class="act-ico" style="background:var(--sage-soft);color:var(--sage)">${ICONS.bottle}</div>
+          <div><p class="xs xbold">Siapkan Susu</p><p class="xxs muted">${milkSubtitle}</p></div>
+        </button>
+        ${!hidePump ? `
+        <button class="act-card" onclick="${state.pumping.active ? "openFinishPumpingModal()" : "startPumpingNow()"}">
+          <div class="act-ico" style="background:var(--blush-soft);color:var(--blush-d)">${ICONS.clock}</div>
+          <div><p class="xs xbold">${state.pumping.active ? "Selesai Pumping" : "Pumping"}</p><p class="xxs muted">${state.pumping.active ? "Timer aktif" : "Mulai timer"}</p></div>
+        </button>` : `
+        <button class="act-card" onclick="openHealthModal()">
+          <div class="act-ico" style="background:var(--blush-soft);color:var(--blush-d)">🌡️</div>
+          <div><p class="xs xbold">Kesehatan</p><p class="xxs muted">Vitamin, Suhu, Obat</p></div>
+        </button>`}
+        <button class="act-card" onclick="${state.sleep.active ? "finishSleepNow()" : "openStartSleepModal()"}">
+          <div class="act-ico" style="background:var(--indigo-soft);color:var(--indigo)">${ICONS.moon}</div>
+          <div><p class="xs xbold">${state.sleep.active ? "Sudah Bangun" : "Tidur / Nap"}</p><p class="xxs muted">${state.sleep.active ? "Sedang tidur" : "Siang &amp; Malam"}</p></div>
+        </button>
+        <button class="act-card" onclick="openDiaperModal()">
+          <div class="act-ico" style="background:var(--amber-soft);color:var(--amber-d)">${ICONS.diaper}</div>
+          <div><p class="xs xbold">Ganti Diaper</p><p class="xxs muted">BAB &amp; BAK</p></div>
+        </button>
+      </div>
+      <div class="${hidePump ? "g2" : "g3"}">
+        ${!hidePump ? `<button class="btn btn-sm btn-soft" onclick="openDbfModal()">♥ DBF</button>` : ""}
+        <button class="btn btn-sm btn-soft" onclick="openBackdateModal()">↺ Catat Mundur</button>
+        <button class="btn btn-sm btn-soft" onclick="openHealthModal()">🩺 Kesehatan</button>
+      </div>
+      <div class="row" style="justify-content:center;gap:10px">
+        <button class="pill" style="background:var(--card-soft);color:var(--ink)" onclick="quickMandi()">🛁 Mandi</button>
+        <button class="pill" style="background:var(--card-soft);color:var(--ink)" onclick="openGumohModal()">💧 Gumoh</button>
+        <button class="pill" style="background:var(--card-soft);color:var(--ink)" onclick="openWeightModal()">⚖️ Berat</button>
+      </div>
+    </section>
+  `);
+
+  // 7. Status Botol Visual
+  const totalB = Math.max(1, Number(state.config.bottleTotal || 6));
+  const inDryerB = state.dryer.active ? Math.min(totalB, Number(state.dryer.bottleCount || 0)) : 0;
+  const dirtyB = Math.min(totalB - inDryerB, Number(state.bottles.dirty || 0));
+  const cleanB = Math.max(0, totalB - inDryerB - dirtyB);
+  const bottleIcons = [];
+  for (let i = 0; i < cleanB; i++) bottleIcons.push(`<span style="width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--sage-soft);color:var(--sage)">${ICONS.bottle}</span>`);
+  for (let i = 0; i < inDryerB; i++) bottleIcons.push(`<span style="width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--amber-soft);color:var(--amber-d)">${ICONS.bottle}</span>`);
+  for (let i = 0; i < dirtyB; i++) bottleIcons.push(`<span style="width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--blush-soft);color:var(--blush-d)">${ICONS.bottle}</span>`);
+
+  html.push(`
+    <section class="card col">
+      <div class="row between">
+        <div>
+          <p class="xs xbold">Status Botol</p>
+          <p class="xxs muted">Siap: <b style="color:var(--sage)">${cleanB}</b> • Dryer: <b style="color:var(--amber-d)">${inDryerB}</b> • Kotor: <b style="color:var(--blush-d)">${dirtyB}</b></p>
+        </div>
+        <button class="pill pill-blush" onclick="addDirtyBottle(1)">+1 Kotor</button>
+      </div>
+      <div class="row wrap" style="gap:6px">${bottleIcons.join("")}</div>
+      <div class="g2">
+        <button class="btn btn-sm btn-sage" onclick="openStartDryerModal()">Cuci &amp; Masuk Dryer</button>
+        <button class="btn btn-sm btn-soft" onclick="markAllBottlesClean()">Semua Bersih</button>
+      </div>
+    </section>
+  `);
+
+  // 8. Tugas Aktif Ringkas
+  const activeTodos = state.todos.filter((t) => !t.done);
+  html.push(`
+    <section class="card col">
+      <div class="row between">
+        <span class="xs xbold">Tugas Aktif (${activeTodos.length})</span>
+        <button class="xxs xbold" style="color:var(--sage)" onclick="setTab('tugas')">Lihat Semua →</button>
+      </div>
+      ${activeTodos.length ? activeTodos.slice(0, 4).map((t) => `
+        <div class="row between">
+          <div class="row trunc" style="cursor:pointer" onclick="toggleTodo('${esc(t.id)}')">
+            <button class="chk"></button>
+            <span class="xs bold trunc">${esc(t.title)}</span>
+          </div>
+          <span class="xxs muted">${fmtTime(t.createdAt)}</span>
+        </div>
+      `).join("") : `<p class="xs muted">Semua tugas selesai. Mantap! ✨</p>`}
+    </section>
+  `);
+
+  return html.join("");
+}
+
+/* ============================================================================
+   TAB 2: BAYI (RINGKASAN + ADD-ON KULKAS ASI OPSIONAL + BERAT BADAN)
+   ============================================================================ */
+function renderBayi() {
+  const showFridge = Boolean(state.config.fridgeAddonEnabled);
+  if (!showFridge && bayiSubTab === "kulkas") bayiSubTab = "ringkasan";
+
+  const segCols = showFridge ? "grid-template-columns:repeat(3,1fr)" : "grid-template-columns:repeat(2,1fr)";
+  const { active: activeBags, expired: expiredBags } = getFridgePartitions();
+
+  let subHtml = "";
+  if (bayiSubTab === "ringkasan") {
+    const dsa = generateDsaReportData(7);
+    const today = getTodayStats();
+    subHtml = `
+      <section class="card col">
+        <div class="row between">
+          <div>
+            <p class="xs xbold">Ringkasan 7 Hari (${esc(state.config.babyName)})</p>
+            <p class="xxs muted">Rata-rata dari ${dsa.activeDays} hari tercatat</p>
+          </div>
+          <button class="pill pill-sage" onclick="openDsaReportModal()">📋 Rekap DSA</button>
+        </div>
+        <div class="g2">
+          <div class="card-sm" style="background:var(--sage-soft);border:0">
+            <p class="xxs muted bold">RATA-RATA SUSU</p>
+            <p class="xbold" style="font-size:16px;color:var(--sage-d)">${dsa.avgMilk} ml/hari</p>
+            <p class="xxs muted">${dsa.avgBtl}x btl • ${dsa.avgDbf}x DBF</p>
+          </div>
+          <div class="card-sm" style="background:var(--blush-soft);border:0">
+            <p class="xxs muted bold">RATA-RATA POPOK</p>
+            <p class="xbold" style="font-size:16px;color:var(--blush-d)">${dsa.avgDiaper}x/hari</p>
+            <p class="xxs muted">BAB ${dsa.avgBab}x • BAK ${dsa.avgBak}x</p>
+          </div>
+          <div class="card-sm" style="background:var(--indigo-soft);border:0">
+            <p class="xxs muted bold">RATA-RATA TIDUR</p>
+            <p class="xbold" style="font-size:16px;color:var(--indigo-d)">${fmtDurationMin(dsa.avgSleepMin)}</p>
+            <p class="xxs muted">Hari ini: ${fmtDurationMin(today.sleepMin)}</p>
+          </div>
+          <div class="card-sm" style="background:var(--amber-soft);border:0">
+            <p class="xxs muted bold">KESEHATAN &amp; GUMOH</p>
+            <p class="xbold" style="font-size:16px;color:var(--amber-d)">${dsa.totVit}/7 Vit</p>
+            <p class="xxs muted">Gumoh 7h: ${dsa.totGumoh}x</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col">
+        <div class="row between">
+          <div>
+            <p class="xs xbold">Berat Badan Terbaru</p>
+            <p class="xxs muted">${dsa.latestWeight ? `${fmtDateShort(dsa.latestWeight.ts)} • ${esc(dsa.latestWeight.note || "Penimbangan")}` : "Belum ada catatan berat"}</p>
+          </div>
+          <button class="btn btn-sm btn-sage" onclick="openWeightModal()">+ Catat Berat</button>
+        </div>
+        ${dsa.latestWeight ? `
+          <div class="row between" style="padding-top:4px">
+            <p class="serif" style="font-size:28px;color:var(--sage-d)">${dsa.latestWeight.kg} <span class="xs muted">kg</span></p>
+            ${dsa.prevWeight ? `<span class="badge" style="background:var(--sage-soft);color:var(--sage-d)">${(dsa.latestWeight.kg - dsa.prevWeight.kg) >= 0 ? "+" : ""}${(dsa.latestWeight.kg - dsa.prevWeight.kg).toFixed(2)} kg dari ${dsa.prevWeight.kg} kg</span>` : ""}
+          </div>
+        ` : ""}
+      </section>
+
+      ${!showFridge ? `
+        <div class="card-sm row between" style="background:var(--card-soft)">
+          <div class="trunc">
+            <p class="xs bold">🧊 Add-on Kulkas ASI sedang NONAKTIF</p>
+            <p class="xxs muted">Aktifkan di Pengaturan jika ingin melacak kantong ASIP &amp; FIFO.</p>
+          </div>
+          <button class="btn btn-sm btn-soft" onclick="openSettingsModal()">Atur</button>
+        </div>
+      ` : ""}
+    `;
+  } else if (bayiSubTab === "kulkas") {
+    const totalActiveMl = activeBags.reduce((s, b) => s + Number(b.ml || 0), 0);
+    subHtml = `
+      <section class="card-sage col">
+        <div class="row between">
+          <div>
+            <p class="xxs" style="opacity:.88">STOK KULKAS ASI AKTIF (FIFO)</p>
+            <p class="serif" style="font-size:26px">${activeBags.length} kantong • ${totalActiveMl} ml</p>
+          </div>
+          <button class="btn btn-sm btn-ghost-w" onclick="openAddFridgeBagModal()">+ Kantong</button>
+        </div>
+        <div class="g2">
+          <button class="btn btn-sm" style="background:#fff;color:var(--sage-d)" onclick="openQuickOpnameModal()">🎯 Sesuaikan Stok Asli</button>
+          <button class="btn btn-sm btn-ghost-w" onclick="openPrepareMilkModal('fridge')">🍼 Panaskan FIFO</button>
+        </div>
+      </section>
+
+      ${expiredBags.length ? `
+        <section class="card-amber col">
+          <div class="row between">
+            <div>
+              <p class="xs xbold" style="color:var(--amber-d)">⚠️ Perlu Dibuang / Kadaluwarsa (${expiredBags.length} kantong)</p>
+              <p class="xxs muted">Melewati batas simpan ${state.config.fridgeExpiryHours} jam — otomatis dikeluarkan dari stok aktif.</p>
+            </div>
+            <button class="btn btn-sm btn-blush" onclick="clearExpiredFridgeBags()">Bersihkan Semua</button>
+          </div>
+        </section>
+      ` : ""}
+
+      <section class="list-box">
+        <div class="list-item row between" style="background:var(--card-soft)">
+          <span class="sec-title">Urutan FIFO (Terlama di Atas)</span>
+          <span class="xxs muted">${activeBags.length} aktif</span>
+        </div>
+        ${activeBags.length ? activeBags.map((b, idx) => {
+          const remMs = (b.expiresAt || (b.pumpedAt + state.config.fridgeExpiryHours * 3600000)) - Date.now();
+          return `
+            <div class="list-item row between">
+              <div>
+                <div class="row" style="gap:6px">
+                  ${idx === 0 ? `<span class="badge" style="background:var(--sage-soft);color:var(--sage-d)">FIFO #1</span>` : ""}
+                  <span class="xs xbold">${b.ml} ml</span>
+                  <span class="xxs muted">${fmtDateShort(b.pumpedAt)} ${fmtTime(b.pumpedAt)}</span>
+                </div>
+                <p class="xxs muted">Sisa umur simpan: <b>${fmtDurationMs(remMs)}</b>${b.note ? ` • ${esc(b.note)}` : ""}</p>
+              </div>
+              <button class="icon-btn" style="width:30px;height:30px;color:var(--blush-d)" onclick="deleteFridgeBag('${esc(b.id)}')" title="Hapus kantong">${ICONS.trash}</button>
+            </div>
+          `;
+        }).join("") : `<div class="list-item"><p class="xs muted">Belum ada stok aktif di kulkas.</p></div>`}
+      </section>
+    `;
+  } else if (bayiSubTab === "berat") {
+    const sorted = [...state.weights].sort((a, b) => b.ts - a.ts);
+    subHtml = `
+      <div class="row between">
+        <span class="sec-title">Riwayat Berat Badan (${sorted.length})</span>
+        <button class="btn btn-sm btn-sage" onclick="openWeightModal()">+ Tambah Berat</button>
+      </div>
+      <section class="list-box">
+        ${sorted.length ? sorted.map((w, i) => {
+          const prev = sorted[i + 1];
+          const diff = prev ? (w.kg - prev.kg).toFixed(2) : null;
+          return `
+            <div class="list-item row between">
+              <div>
+                <div class="row" style="gap:6px">
+                  <span class="xbold" style="font-size:15px;color:var(--sage-d)">${w.kg} kg</span>
+                  ${diff !== null ? `<span class="badge" style="background:${Number(diff)>=0?"var(--sage-soft);color:var(--sage-d)":"var(--blush-soft);color:var(--blush-d)"}">${Number(diff)>=0?"+":""}${diff} kg</span>` : ""}
+                </div>
+                <p class="xxs muted">${fmtDateShort(w.ts)} • ${esc(w.note || "Penimbangan")}</p>
+              </div>
+              <button class="icon-btn" style="width:30px;height:30px;color:var(--blush-d)" onclick="deleteWeight('${esc(w.id)}')">${ICONS.trash}</button>
+            </div>
+          `;
+        }).join("") : `<div class="list-item"><p class="xs muted">Belum ada catatan berat badan.</p></div>`}
+      </section>
+    `;
+  }
+
+  return `
+    <div class="seg" style="${segCols}">
+      <button class="${bayiSubTab === "ringkasan" ? "active" : ""}" onclick="bayiSubTab='ringkasan';render()">Ringkasan</button>
+      ${showFridge ? `<button class="${bayiSubTab === "kulkas" ? "active" : ""}" onclick="bayiSubTab='kulkas';render()">Kulkas (${activeBags.length})</button>` : ""}
+      <button class="${bayiSubTab === "berat" ? "active" : ""}" onclick="bayiSubTab='berat';render()">Berat Badan</button>
+    </div>
+    ${subHtml}
+  `;
+}
+
+/* ============================================================================
+   TAB 3: RIWAYAT (DENGAN FILTER, EDIT 2 ARAH, & REKAP DSA)
+   ============================================================================ */
+const LOG_META = {
+  panaskan: { lbl: "Siapkan Susu", ico: "🍼", bg: "var(--sage-soft)", col: "var(--sage-d)" },
+  minum: { lbl: "Minum Susu", ico: "🥛", bg: "var(--sage-soft)", col: "var(--sage-d)" },
+  dbf: { lbl: "DBF", ico: "♥", bg: "var(--blush-soft)", col: "var(--blush-d)" },
+  pumping: { lbl: "Pumping", ico: "⏱", bg: "var(--amber-soft)", col: "var(--amber-d)" },
+  diaper: { lbl: "Ganti Diaper", ico: "🧷", bg: "var(--amber-soft)", col: "var(--amber-d)" },
+  sleep: { lbl: "Tidur", ico: "🌙", bg: "var(--indigo-soft)", col: "var(--indigo-d)" },
+  mandi: { lbl: "Mandi", ico: "🛁", bg: "var(--indigo-soft)", col: "var(--indigo-d)" },
+  gumoh: { lbl: "Gumoh", ico: "💧", bg: "var(--blush-soft)", col: "var(--blush-d)" },
+  vitamin: { lbl: "Vitamin", ico: "💊", bg: "var(--sage-soft)", col: "var(--sage-d)" },
+  temp: { lbl: "Suhu Tubuh", ico: "🌡️", bg: "var(--blush-soft)", col: "var(--blush-d)" },
+  obat: { lbl: "Obat / Imunisasi", ico: "🩺", bg: "var(--indigo-soft)", col: "var(--indigo-d)" },
+  bottle: { lbl: "Botol", ico: "🧼", bg: "var(--card-soft)", col: "var(--ink)" },
+  todo: { lbl: "Tugas", ico: "✓", bg: "var(--card-soft)", col: "var(--ink)" }
+};
+
+function renderRiwayat() {
+  const filters = [
+    ["semua", "Semua"],
+    ["minum", "Susu"],
+    ["diaper", "Popok"],
+    ["sleep", "Tidur"],
+    ["pumping", "Pumping"],
+    ["kesehatan", "Kesehatan"]
+  ];
+
+  let list = [...state.logs];
+  if (historyDayOffset !== "all") {
+    const s = startOfDay(historyDayOffset);
+    const e = startOfDay(historyDayOffset + 1);
+    list = list.filter((l) => l.ts >= s && l.ts < e);
+  }
+  if (historyFilter === "minum") list = list.filter((l) => ["minum", "panaskan", "dbf"].includes(l.type));
+  else if (historyFilter === "kesehatan") list = list.filter((l) => ["vitamin", "temp", "obat", "gumoh", "mandi"].includes(l.type));
+  else if (historyFilter !== "semua") list = list.filter((l) => l.type === historyFilter);
+
+  list.sort((a, b) => b.ts - a.ts);
+
+  // Day label
+  const dayLabel = historyDayOffset === "all"
+    ? "Semua Hari"
+    : (historyDayOffset === 0 ? "Hari Ini" : (historyDayOffset === -1 ? "Kemarin" : fmtDateShort(startOfDay(historyDayOffset))));
+
+  // Group by date if 'all'
+  const itemsHtml = list.length ? list.map((l) => {
+    const meta = LOG_META[l.type] || { lbl: l.type, ico: "•", bg: "var(--card-soft)", col: "var(--ink)" };
+    const linkedMilk = state.activeMilks.find((m) => m.logId === l.id);
+    let detail = "";
+    if (l.type === "minum") detail = `${l.ml} ml${l.status ? ` (${l.status})` : ""}`;
+    else if (l.type === "panaskan") detail = `${l.plannedMl || l.ml || ""} ml • ${l.source === "fresh" ? "Baru 4j" : "Kulkas 2j"}`;
+    else if (l.type === "pumping") detail = `${l.ml} ml${l.durationMin ? ` • ${l.durationMin} mnt` : ""}`;
+    else if (l.type === "dbf") detail = `${l.durationMin ? l.durationMin + " mnt" : ""}${l.side ? ` • ${l.side}` : ""}`;
+    else if (l.type === "diaper") detail = l.kind === "both" ? "BAB & BAK" : (l.kind === "bab" ? "BAB" : "BAK");
+    else if (l.type === "sleep") detail = `${l.kind === "night" ? "Malam" : "Siang"} • ${fmtDurationMin(l.durationMin)}`;
+    else if (l.type === "gumoh") detail = l.level ? `Jumlah: ${l.level}` : "";
+    else if (l.type === "temp") detail = `${Number(l.temp || 0).toFixed(1)}°C`;
+    else if (l.type === "vitamin") detail = l.name || state.config.dailyVitName;
+    else if (l.type === "obat") detail = l.name || "Obat";
+
+    return `
+      <div class="list-item row between">
+        <div class="row trunc" style="align-items:flex-start">
+          <div style="width:32px;height:32px;border-radius:10px;background:${meta.bg};color:${meta.col};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">${meta.ico}</div>
+          <div class="trunc">
+            <div class="row wrap" style="gap:5px">
+              <span class="xs xbold">${esc(meta.lbl)}</span>
+              ${detail ? `<span class="badge" style="background:${meta.bg};color:${meta.col}">${esc(detail)}</span>` : ""}
+              ${linkedMilk ? `<span class="badge" style="background:var(--sage);color:#fff">🔗 Timer Aktif</span>` : ""}
+            </div>
+            <p class="xxs muted">${historyDayOffset === "all" ? fmtDateShort(l.ts) + " • " : ""}${fmtTime(l.ts)} • oleh <b>${esc(l.by)}</b></p>
+            ${l.note ? `<p class="xxs" style="margin-top:2px;white-space:normal">${esc(l.note)}</p>` : ""}
+          </div>
+        </div>
+        <div class="row" style="gap:4px;flex-shrink:0">
+          <button class="icon-btn" style="width:28px;height:28px" onclick="openEditLogModal('${esc(l.id)}')" title="Edit">${ICONS.edit}</button>
+          <button class="icon-btn" style="width:28px;height:28px;color:var(--blush-d)" onclick="deleteLog('${esc(l.id)}')" title="Hapus">${ICONS.trash}</button>
+        </div>
+      </div>
+    `;
+  }).join("") : `<div class="list-item"><p class="xs muted">Belum ada catatan pada filter ini.</p></div>`;
+
+  return `
+    <div class="row between">
+      <div class="row" style="gap:6px">
+        <button class="icon-btn" onclick="historyDayOffset = historyDayOffset==='all' ? -1 : historyDayOffset-1; render()">‹</button>
+        <button class="pill" onclick="historyDayOffset = historyDayOffset==='all' ? 0 : 'all'; render()">📅 ${dayLabel}</button>
+        <button class="icon-btn" onclick="if(historyDayOffset==='all')historyDayOffset=0;else if(historyDayOffset<0)historyDayOffset++;render()">›</button>
+      </div>
+      <button class="pill pill-sage" onclick="openDsaReportModal()">📋 Rekap DSA</button>
+    </div>
+
+    <div class="row wrap" style="gap:6px">
+      ${filters.map(([k, lbl]) => `
+        <button class="pill ${historyFilter === k ? "pill-sage" : ""}" onclick="historyFilter='${k}';render()">${lbl}</button>
+      `).join("")}
+    </div>
+
+    <section class="list-box">
+      <div class="list-item row between" style="background:var(--card-soft)">
+        <span class="sec-title">Catatan (${list.length})</span>
+        <button class="xxs xbold" style="color:var(--sage)" onclick="openBackdateModal()">+ Catat Mundur</button>
+      </div>
+      ${itemsHtml}
+    </section>
+  `;
+}
+
+/* ============================================================================
+   TAB 4: TUGAS
+   ============================================================================ */
+function renderTugas() {
+  const presets = ["Cuci Botol", "Cuci Alat Pumping", "Cuci Baju Bayi", "Keringin Baju Bayi", "Steril Teether / Mainan", "Restock Popok"];
+  const pending = state.todos.filter((t) => !t.done);
+  const done = state.todos.filter((t) => t.done).slice(0, 20);
+
+  return `
+    <section class="card col">
+      <div class="row">
+        <input id="todo-inp" class="inp" placeholder="Tambah tugas baru..." onkeydown="if(event.key==='Enter')addTodoFromInput()">
+        <button class="btn btn-sage" onclick="addTodoFromInput()">Tambah</button>
+      </div>
+      <div class="row wrap" style="gap:6px">
+        ${presets.map((p) => `<button class="pill" onclick="addQuickTodo('${esc(p)}')">+ ${esc(p)}</button>`).join("")}
+      </div>
+    </section>
+
+    <section class="list-box">
+      <div class="list-item row between" style="background:var(--card-soft)">
+        <span class="sec-title">Perlu Dikerjakan (${pending.length})</span>
+      </div>
+      ${pending.length ? pending.map((t) => `
+        <div class="list-item row between">
+          <div class="row trunc" style="cursor:pointer" onclick="toggleTodo('${esc(t.id)}')">
+            <button class="chk"></button>
+            <div class="trunc">
+              <p class="xs bold trunc">${esc(t.title)}</p>
+              <p class="xxs muted">${fmtDateShort(t.createdAt)} ${fmtTime(t.createdAt)}${t.by ? " • " + esc(t.by) : ""}</p>
+            </div>
+          </div>
+          <button class="icon-btn" style="width:28px;height:28px;color:var(--blush-d)" onclick="deleteTodo('${esc(t.id)}')">${ICONS.trash}</button>
+        </div>
+      `).join("") : `<div class="list-item"><p class="xs muted">Tidak ada tugas aktif 🎉</p></div>`}
+    </section>
+
+    ${done.length ? `
+      <section class="list-box">
+        <div class="list-item row between" style="background:var(--card-soft)">
+          <span class="sec-title">Selesai (${done.length})</span>
+          <button class="xxs xbold" style="color:var(--blush-d)" onclick="clearDoneTodos()">Bersihkan</button>
+        </div>
+        ${done.map((t) => `
+          <div class="list-item row between" style="opacity:.7">
+            <div class="row trunc" style="cursor:pointer" onclick="toggleTodo('${esc(t.id)}')">
+              <button class="chk on">✓</button>
+              <div class="trunc">
+                <p class="xs bold trunc" style="text-decoration:line-through">${esc(t.title)}</p>
+                <p class="xxs muted">Selesai ${fmtTime(t.doneAt || t.updatedAt)}${t.by ? " • " + esc(t.by) : ""}</p>
+              </div>
+            </div>
+            <button class="icon-btn" style="width:28px;height:28px" onclick="deleteTodo('${esc(t.id)}')">${ICONS.trash}</button>
+          </div>
+        `).join("")}
+      </section>
+    ` : ""}
+  `;
+}
+
+/* ============================================================================
+   MODALS HELPER
+   ============================================================================ */
+function openModal(html) {
+  document.getElementById("modal-card").innerHTML = html;
+  document.getElementById("modal-root").classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("modal-root").classList.add("hidden");
+}
+function setTab(tab, histFilter) {
+  activeTab = tab;
+  if (histFilter) historyFilter = histFilter;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function caregiverOptionsHtml(selected) {
+  const list = state.config.caregivers.length ? state.config.caregivers : ["Mama", "Papa"];
+  return list.map((c) => `<option value="${esc(c)}" ${c === selected ? "selected" : ""}>${esc(c)}</option>`).join("");
+}
+
+/* ============================================================================
+   FEATURE ACTIONS: SIAPKAN SUSU, MINUM, EDIT 2-ARAH, KULKAS FIFO ADD-ON
+   ============================================================================ */
+let prepSourceState = "fridge";
+function openPrepareMilkModal(defaultSource = "fridge") {
+  prepSourceState = defaultSource;
+  const fridgeOn = Boolean(state.config.fridgeAddonEnabled);
+  const { active: bags } = getFridgePartitions();
+  const defaultMl = (fridgeOn && defaultSource === "fridge" && bags.length) ? bags[0].ml : 90;
+
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Siapkan Susu</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div>
+        <label class="lbl">Sumber Susu</label>
+        <div class="g2">
+          <button id="pm-src-fridge" class="btn ${defaultSource === "fridge" ? "btn-sage" : "btn-soft"}" onclick="switchPrepSource('fridge')">❄️ Dari Kulkas (2j)</button>
+          <button id="pm-src-fresh" class="btn ${defaultSource === "fresh" ? "btn-sage" : "btn-soft"}" onclick="switchPrepSource('fresh')">🍼 Susu Baru (4j)</button>
+        </div>
+      </div>
+
+      ${fridgeOn ? `
+        <div id="pm-fridge-box" class="${defaultSource === "fridge" ? "" : "hidden"} card-sm col" style="background:var(--sage-soft);border-color:rgba(107,143,113,.3);gap:6px">
+          <label class="lbl" style="color:var(--sage-d)">Potong Stok Kulkas ASI (Otomatis FIFO)</label>
+          ${bags.length ? `
+            <select id="pm-bag-sel" class="inp" onchange="onPrepBagChange()">
+              ${bags.map((b, i) => `<option value="${esc(b.id)}" data-ml="${b.ml}">${i === 0 ? "★ FIFO Terlama — " : ""}${b.ml} ml (${fmtDateShort(b.pumpedAt)} ${fmtTime(b.pumpedAt)})</option>`).join("")}
+              <option value="NONE">Jangan potong stok kulkas</option>
+            </select>
+            <p class="xxs" style="color:var(--sage-d)">Default otomatis memotong 1 kantong terlama agar stok tidak menumpuk.</p>
+          ` : `<p class="xxs muted">Stok aktif kulkas kosong — susu tetap dicatat tanpa potong stok.</p>`}
+        </div>
+      ` : ""}
+
+      <div>
+        <label class="lbl">Volume (ml)</label>
+        <div class="g4" style="margin-bottom:6px">
+          ${[60, 80, 100, 120].map((v) => `<button class="btn btn-sm btn-soft" onclick="document.getElementById('pm-ml').value=${v}">${v} ml</button>`).join("")}
+        </div>
+        <input id="pm-ml" type="number" class="inp" value="${defaultMl}" min="10" max="500">
+      </div>
+      <div>
+        <label class="lbl">Catatan (opsional)</label>
+        <input id="pm-note" class="inp" placeholder="Contoh: hangat suam-suam kuku">
+      </div>
+      <button class="btn btn-lg btn-sage" onclick="confirmPrepareMilk()">Mulai Timer Susu</button>
+    </div>
+  `);
+}
+
+function switchPrepSource(src) {
+  prepSourceState = src;
+  document.getElementById("pm-src-fridge").className = "btn " + (src === "fridge" ? "btn-sage" : "btn-soft");
+  document.getElementById("pm-src-fresh").className = "btn " + (src === "fresh" ? "btn-sage" : "btn-soft");
+  const fb = document.getElementById("pm-fridge-box");
+  if (fb) fb.classList.toggle("hidden", src !== "fridge");
+}
+
+function onPrepBagChange() {
+  const sel = document.getElementById("pm-bag-sel");
+  if (!sel) return;
+  const opt = sel.options[sel.selectedIndex];
+  const ml = opt && opt.getAttribute("data-ml");
+  if (ml) document.getElementById("pm-ml").value = ml;
+}
+
+function confirmPrepareMilk() {
+  const ml = Math.max(5, Number(document.getElementById("pm-ml").value || 90));
+  const note = (document.getElementById("pm-note").value || "").trim();
+  const source = prepSourceState;
+  const hours = source === "fresh" ? 4 : 2;
+  const now = Date.now();
+
+  let selectedBagId = null;
+  if (state.config.fridgeAddonEnabled && source === "fridge") {
+    const sel = document.getElementById("pm-bag-sel");
+    if (sel && sel.value && sel.value !== "NONE") {
+      selectedBagId = sel.value;
+    }
+  }
+
+  mutate("Siapkan Susu", () => {
+    const logId = uid("log");
+    const milkId = uid("milk");
+    if (selectedBagId) {
+      state.fridgeStock = state.fridgeStock.filter((b) => b.id !== selectedBagId);
+      markDeleted(selectedBagId);
+    }
+    state.activeMilks.unshift({
+      id: milkId,
+      source,
+      ml,
+      remainingMl: ml,
+      startedAt: now,
+      expiresAt: now + hours * 3600000,
+      by: currentUser,
+      note,
+      logId,
+      bagId: selectedBagId,
+      updatedAt: now
+    });
+    // Log panaskan selalu ml: 0 agar total konsumsi harian tidak pernah dihitung ganda!
+    state.logs.unshift({
+      id: logId,
+      type: "panaskan",
+      ts: now,
+      ml: 0,
+      plannedMl: ml,
+      source,
+      by: currentUser,
+      note: note + (selectedBagId ? (note ? " • " : "") + "Potong FIFO" : ""),
+      updatedAt: now
+    });
+  }, `Timer susu ${ml} ml (${hours} jam) dimulai`);
+  closeModal();
+}
+
+function finishMilk(milkId, full) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  const consumed = Math.max(0, Number(m.remainingMl || m.ml));
+  mutate("Minum Habis", () => {
+    const now = Date.now();
+    state.activeMilks = state.activeMilks.filter((x) => x.id !== milkId);
+    markDeleted(milkId);
+    if (consumed > 0) {
+      state.logs.unshift({
+        id: uid("log"),
+        type: "minum",
+        ts: now,
+        ml: consumed,
+        status: "Habis",
+        by: currentUser,
+        note: m.note || "",
+        updatedAt: now
+      });
+    }
+    state.bottles.dirty = Math.min(state.config.bottleTotal, (state.bottles.dirty || 0) + 1);
+    state.bottles.updatedAt = now;
+    if (state.config.autoWashBottleTodo) ensureAutoTodo("wash_bottle", "Cuci Botol");
+  }, `Tercatat minum habis ${consumed} ml (+1 botol kotor)`);
+}
+
+function openPartialMilkModal(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Minum Sebagian</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Sisa di botol saat ini: <b>${m.remainingMl} ml</b></p>
+      <div>
+        <label class="lbl">Berapa ml yang BARUSAN diminum?</label>
+        <input id="part-ml" type="number" class="inp" value="${Math.min(40, m.remainingMl)}" min="1" max="${m.remainingMl}">
+      </div>
+      <div>
+        <label class="lbl">Catatan (opsional)</label>
+        <input id="part-note" class="inp" placeholder="Contoh: ketiduran / ngambek">
+      </div>
+      <button class="btn btn-lg btn-sage" onclick="confirmPartialMilk('${esc(milkId)}')">Simpan Minum Sebagian</button>
+    </div>
+  `);
+}
+
+function confirmPartialMilk(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  const drunk = Math.max(1, Math.min(m.remainingMl, Number(document.getElementById("part-ml").value || 0)));
+  const note = (document.getElementById("part-note").value || "").trim();
+  mutate("Minum Sebagian", () => {
+    const now = Date.now();
+    m.remainingMl = Math.max(0, m.remainingMl - drunk);
+    m.updatedAt = now;
+    state.logs.unshift({
+      id: uid("log"),
+      type: "minum",
+      ts: now,
+      ml: drunk,
+      status: m.remainingMl === 0 ? "Habis" : `Sisa ${m.remainingMl} ml`,
+      by: currentUser,
+      note,
+      updatedAt: now
+    });
+    if (m.remainingMl === 0) {
+      state.activeMilks = state.activeMilks.filter((x) => x.id !== milkId);
+      markDeleted(milkId);
+      state.bottles.dirty = Math.min(state.config.bottleTotal, (state.bottles.dirty || 0) + 1);
+      state.bottles.updatedAt = now;
+      if (state.config.autoWashBottleTodo) ensureAutoTodo("wash_bottle", "Cuci Botol");
+    }
+  }, `Tercatat minum ${drunk} ml`);
+  closeModal();
+}
+
+function discardMilk(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  mutate("Buang Sisa Susu", () => {
+    const now = Date.now();
+    state.activeMilks = state.activeMilks.filter((x) => x.id !== milkId);
+    markDeleted(milkId);
+    state.logs.unshift({
+      id: uid("log"),
+      type: "bottle",
+      ts: now,
+      ml: 0,
+      by: currentUser,
+      note: `Buang sisa susu ${m.remainingMl} ml`,
+      updatedAt: now
+    });
+    state.bottles.dirty = Math.min(state.config.bottleTotal, (state.bottles.dirty || 0) + 1);
+    state.bottles.updatedAt = now;
+    if (state.config.autoWashBottleTodo) ensureAutoTodo("wash_bottle", "Cuci Botol");
+  }, "Sisa susu dibuang (+1 botol kotor)");
+}
+
+// EDIT TIMER SUSU BERJALAN (SINKRON 2 ARAH KE RIWAYAT)
+function openEditActiveMilkModal(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Edit Timer Susu</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xxs" style="color:var(--sage-d)">🔗 Perubahan otomatis menyinkronkan catatan di tab Riwayat.</p>
+      <div class="g2">
+        <div>
+          <label class="lbl">Jenis Susu</label>
+          <select id="em-src" class="inp">
+            <option value="fridge" ${m.source === "fridge" ? "selected" : ""}>Kulkas (2 jam)</option>
+            <option value="fresh" ${m.source === "fresh" ? "selected" : ""}>Baru (4 jam)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Pelaku</label>
+          <select id="em-by" class="inp">${caregiverOptionsHtml(m.by)}</select>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Waktu Mulai</label>
+        <input id="em-start" type="datetime-local" class="inp" value="${toLocalInputVal(m.startedAt)}">
+        <div class="g4" style="margin-top:6px">
+          ${[-30, -15, -10, 10].map((d) => `<button class="btn btn-sm btn-soft" onclick="shiftInputTime('em-start', ${d})">${d > 0 ? "+" : ""}${d}m</button>`).join("")}
+        </div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">Volume Awal (ml)</label><input id="em-ml" type="number" class="inp" value="${m.ml}"></div>
+        <div><label class="lbl">Sisa di Botol (ml)</label><input id="em-rem" type="number" class="inp" value="${m.remainingMl}"></div>
+      </div>
+      <div><label class="lbl">Catatan</label><input id="em-note" class="inp" value="${esc(m.note)}"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveEditActiveMilk('${esc(milkId)}')">Simpan Perubahan</button>
+      <button class="btn btn-sm btn-danger-soft" onclick="cancelActiveMilk('${esc(milkId)}')">Batalkan Timer &amp; Hapus Log</button>
+    </div>
+  `);
+}
+
+function shiftInputTime(inputId, deltaMin) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const cur = parseLocalInputVal(el.value);
+  el.value = toLocalInputVal(cur + deltaMin * 60000);
+}
+
+function saveEditActiveMilk(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  const src = document.getElementById("em-src").value;
+  const by = document.getElementById("em-by").value;
+  const startedAt = parseLocalInputVal(document.getElementById("em-start").value);
+  const ml = Math.max(5, Number(document.getElementById("em-ml").value || m.ml));
+  const rem = Math.max(0, Math.min(ml, Number(document.getElementById("em-rem").value || m.remainingMl)));
+  const note = (document.getElementById("em-note").value || "").trim();
+  const hours = src === "fresh" ? 4 : 2;
+
+  mutate("Edit Timer Susu", () => {
+    const now = Date.now();
+    m.source = src;
+    m.by = by;
+    m.startedAt = startedAt;
+    m.expiresAt = startedAt + hours * 3600000;
+    m.ml = ml;
+    m.remainingMl = rem;
+    m.note = note;
+    m.updatedAt = now;
+    if (m.logId) {
+      const lg = state.logs.find((l) => l.id === m.logId);
+      if (lg) {
+        lg.ts = startedAt;
+        lg.source = src;
+        lg.plannedMl = ml;
+        lg.by = by;
+        lg.note = note;
+        lg.updatedAt = now;
+      }
+    }
+  }, "Timer susu & riwayat diperbarui");
+  closeModal();
+}
+
+function cancelActiveMilk(milkId) {
+  const m = state.activeMilks.find((x) => x.id === milkId);
+  if (!m) return;
+  mutate("Batalkan Timer Susu", () => {
+    state.activeMilks = state.activeMilks.filter((x) => x.id !== milkId);
+    markDeleted(milkId);
+    if (m.logId) {
+      state.logs = state.logs.filter((l) => l.id !== m.logId);
+      markDeleted(m.logId);
+    }
+  }, "Timer susu dibatalkan");
+  closeModal();
+}
+
+/* ============================================================================
+   FEATURE ACTIONS: PUMPING (MULAI, EDIT TENGAH SESI, SELESAI, SNOOZE)
+   ============================================================================ */
+function startPumpingNow() {
+  mutate("Mulai Pumping", () => {
+    const now = Date.now();
+    state.pumping.active = true;
+    state.pumping.startedAt = now;
+    state.pumping.by = currentUser;
+    state.pumping.note = "";
+    state.pumping.updatedAt = now;
+  }, "Timer pumping dimulai ⏱");
+}
+
+function snoozePumping(min) {
+  mutate("Snooze Pumping", () => {
+    const now = Date.now();
+    state.pumping.nextPumpingAt = Math.max(now, state.pumping.nextPumpingAt || now) + min * 60000;
+    state.pumping.updatedAt = now;
+  }, `Jadwal pumping diundur +${min} menit`);
+}
+
+function openEditActivePumpingModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Edit Pumping Berjalan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div>
+        <label class="lbl">Jam Mulai</label>
+        <input id="ep-start" type="datetime-local" class="inp" value="${toLocalInputVal(state.pumping.startedAt)}">
+        <div class="g4" style="margin-top:6px">
+          ${[-20, -10, -5, 5].map((d) => `<button class="btn btn-sm btn-soft" onclick="shiftInputTime('ep-start', ${d})">${d > 0 ? "+" : ""}${d}m</button>`).join("")}
+        </div>
+      </div>
+      <div><label class="lbl">Pelaku</label><select id="ep-by" class="inp">${caregiverOptionsHtml(state.pumping.by || currentUser)}</select></div>
+      <div><label class="lbl">Catatan</label><input id="ep-note" class="inp" value="${esc(state.pumping.note)}"></div>
+      <button class="btn btn-lg btn-blush" onclick="saveEditActivePumping()">Simpan Perubahan</button>
+      <button class="btn btn-sm btn-danger-soft" onclick="cancelActivePumping()">Batalkan Sesi Pumping</button>
+    </div>
+  `);
+}
+
+function saveEditActivePumping() {
+  mutate("Edit Pumping Berjalan", () => {
+    state.pumping.startedAt = parseLocalInputVal(document.getElementById("ep-start").value);
+    state.pumping.by = document.getElementById("ep-by").value;
+    state.pumping.note = (document.getElementById("ep-note").value || "").trim();
+    state.pumping.updatedAt = Date.now();
+  }, "Timer pumping diperbarui");
+  closeModal();
+}
+
+function cancelActivePumping() {
+  mutate("Batalkan Pumping", () => {
+    state.pumping.active = false;
+    state.pumping.startedAt = null;
+    state.pumping.updatedAt = Date.now();
+  }, "Sesi pumping dibatalkan");
+  closeModal();
+}
+
+function openFinishPumpingModal() {
+  const durMin = state.pumping.startedAt ? Math.max(1, Math.round((Date.now() - state.pumping.startedAt) / 60000)) : 20;
+  const fridgeOn = Boolean(state.config.fridgeAddonEnabled);
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Pumping Selesai</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Durasi sesi: <b>${durMin} menit</b></p>
+      <div>
+        <label class="lbl">Hasil Total (ml)</label>
+        <div class="g4" style="margin-bottom:6px">
+          ${[90, 120, 150, 180].map((v) => `<button class="btn btn-sm btn-soft" onclick="document.getElementById('fp-ml').value=${v}">${v} ml</button>`).join("")}
+        </div>
+        <input id="fp-ml" type="number" class="inp" value="120" min="0" max="600">
+      </div>
+      ${fridgeOn ? `
+        <div>
+          <label class="lbl">Tujuan Hasil Pumping</label>
+          <select id="fp-dest" class="inp">
+            <option value="fridge">❄️ Masuk Stok Kulkas ASI (1 kantong)</option>
+            <option value="fresh">🍼 Langsung Minum / Susu Baru (4 jam)</option>
+            <option value="none">Catat riwayat saja (tidak masuk stok)</option>
+          </select>
+        </div>
+      ` : `
+        <div>
+          <label class="lbl">Langsung jadi Susu Aktif?</label>
+          <select id="fp-dest" class="inp">
+            <option value="none">Tidak — cukup catat riwayat</option>
+            <option value="fresh">🍼 Ya — mulai timer Susu Baru (4 jam)</option>
+          </select>
+        </div>
+      `}
+      <div><label class="lbl">Catatan</label><input id="fp-note" class="inp" value="${esc(state.pumping.note)}" placeholder="Opsional"></div>
+      <button class="btn btn-lg btn-sage" onclick="confirmFinishPumping(${durMin})">Simpan Hasil Pumping</button>
+    </div>
+  `);
+}
+
+function confirmFinishPumping(durMin) {
+  const ml = Math.max(0, Number(document.getElementById("fp-ml").value || 0));
+  const dest = document.getElementById("fp-dest").value;
+  const note = (document.getElementById("fp-note").value || "").trim();
+  const now = Date.now();
+
+  mutate("Pumping Selesai", () => {
+    const by = state.pumping.by || currentUser;
+    state.pumping.active = false;
+    state.pumping.startedAt = null;
+    state.pumping.lastEndedAt = now;
+    state.pumping.nextPumpingAt = now + (state.config.pumpingIntervalHours || 3) * 3600000;
+    state.pumping.note = "";
+    state.pumping.updatedAt = now;
+
+    state.logs.unshift({
+      id: uid("log"),
+      type: "pumping",
+      ts: now,
+      ml,
+      durationMin: durMin,
+      by,
+      note,
+      updatedAt: now
+    });
+
+    if (dest === "fridge" && state.config.fridgeAddonEnabled && ml > 0) {
+      state.fridgeStock.push({
+        id: uid("bag"),
+        ml,
+        pumpedAt: now,
+        expiresAt: now + (state.config.fridgeExpiryHours || 72) * 3600000,
+        by,
+        note,
+        updatedAt: now
+      });
+    } else if (dest === "fresh" && ml > 0) {
+      const lid = uid("log");
+      state.activeMilks.unshift({
+        id: uid("milk"),
+        source: "fresh",
+        ml,
+        remainingMl: ml,
+        startedAt: now,
+        expiresAt: now + 4 * 3600000,
+        by,
+        note: "Fresh pumping",
+        logId: lid,
+        updatedAt: now
+      });
+      state.logs.unshift({
+        id: lid,
+        type: "panaskan",
+        ts: now,
+        ml: 0,
+        plannedMl: ml,
+        source: "fresh",
+        by,
+        note: "Fresh dari pumping",
+        updatedAt: now
+      });
+    }
+
+    if (state.config.autoWashPumpTodo) ensureAutoTodo("wash_pump", "Cuci Alat Pumping");
+  }, `Pumping ${ml} ml tersimpan!`);
+  closeModal();
+}
+
+function openEditNextPumpModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Atur Jadwal Pumping Berikutnya</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <input id="enp-time" type="datetime-local" class="inp" value="${toLocalInputVal(state.pumping.nextPumpingAt || Date.now() + 3*3600000)}">
+      <button class="btn btn-lg btn-sage" onclick="saveNextPump()">Simpan Jadwal</button>
+    </div>
+  `);
+}
+function saveNextPump() {
+  mutate("Ubah Jadwal Pumping", () => {
+    state.pumping.nextPumpingAt = parseLocalInputVal(document.getElementById("enp-time").value);
+    state.pumping.updatedAt = Date.now();
+  }, "Jadwal pumping diperbarui");
+  closeModal();
+}
+
+/* ============================================================================
+   FEATURE ACTIONS: TIDUR, DIAPER, DBF, MANDI, GUMOH, KESEHATAN, BERAT, BOTOL
+   ============================================================================ */
+function openStartSleepModal() {
+  const hour = new Date().getHours();
+  const defKind = (hour >= 19 || hour < 6) ? "night" : "nap";
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Mulai Tidur / Nap</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <button class="btn btn-lg ${defKind === "nap" ? "btn-indigo" : "btn-soft"}" onclick="startSleep('nap')">☁️ Tidur Siang (Nap)</button>
+        <button class="btn btn-lg ${defKind === "night" ? "btn-indigo" : "btn-soft"}" onclick="startSleep('night')">🌙 Tidur Malam</button>
+      </div>
+    </div>
+  `);
+}
+function startSleep(kind) {
+  mutate("Mulai Tidur", () => {
+    const now = Date.now();
+    state.sleep = { active: true, startedAt: now, kind, by: currentUser, note: "", updatedAt: now };
+  }, "Timer tidur dimulai 🌙");
+  closeModal();
+}
+function openEditActiveSleepModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Edit Tidur Berjalan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div><label class="lbl">Mulai Tidur</label><input id="es-start" type="datetime-local" class="inp" value="${toLocalInputVal(state.sleep.startedAt)}"></div>
+      <div><label class="lbl">Jenis</label>
+        <select id="es-kind" class="inp">
+          <option value="nap" ${state.sleep.kind === "nap" ? "selected" : ""}>Tidur Siang (Nap)</option>
+          <option value="night" ${state.sleep.kind === "night" ? "selected" : ""}>Tidur Malam</option>
+        </select>
+      </div>
+      <button class="btn btn-lg btn-indigo" onclick="saveEditActiveSleep()">Simpan</button>
+      <button class="btn btn-sm btn-danger-soft" onclick="cancelActiveSleep()">Batalkan Timer Tidur</button>
+    </div>
+  `);
+}
+function saveEditActiveSleep() {
+  mutate("Edit Tidur", () => {
+    state.sleep.startedAt = parseLocalInputVal(document.getElementById("es-start").value);
+    state.sleep.kind = document.getElementById("es-kind").value;
+    state.sleep.updatedAt = Date.now();
+  }, "Timer tidur diperbarui");
+  closeModal();
+}
+function cancelActiveSleep() {
+  mutate("Batalkan Tidur", () => {
+    state.sleep = { active: false, startedAt: null, kind: "nap", by: "", note: "", updatedAt: Date.now() };
+  }, "Timer tidur dibatalkan");
+  closeModal();
+}
+function finishSleepNow() {
+  if (!state.sleep.active || !state.sleep.startedAt) return;
+  const durMin = Math.max(1, Math.round((Date.now() - state.sleep.startedAt) / 60000));
+  mutate("Selesai Tidur", () => {
+    const now = Date.now();
+    state.logs.unshift({
+      id: uid("log"),
+      type: "sleep",
+      ts: now,
+      ml: 0,
+      kind: state.sleep.kind,
+      durationMin: durMin,
+      by: currentUser,
+      note: `Mulai ${fmtTime(state.sleep.startedAt)}`,
+      updatedAt: now
+    });
+    state.sleep = { active: false, startedAt: null, kind: "nap", by: "", note: "", updatedAt: now };
+  }, `Tidur ${fmtDurationMin(durMin)} tercatat ☀️`);
+}
+
+function openDiaperModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Ganti Diaper</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g3">
+        <button class="btn btn-lg btn-amber" onclick="logDiaper('bak')">💧 BAK</button>
+        <button class="btn btn-lg btn-blush" onclick="logDiaper('bab')">💩 BAB</button>
+        <button class="btn btn-lg btn-sage" onclick="logDiaper('both')">✨ Keduanya</button>
+      </div>
+      <div><label class="lbl">Catatan (opsional, misal warna/tekstur)</label><input id="dp-note" class="inp" placeholder="Contoh: kuning mustard normal"></div>
+    </div>
+  `);
+}
+function logDiaper(kind) {
+  const note = (document.getElementById("dp-note")?.value || "").trim();
+  mutate("Ganti Diaper", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "diaper", ts: now, ml: 0, kind, by: currentUser, note, updatedAt: now });
+  }, `Diaper (${kind === "both" ? "BAB & BAK" : kind.toUpperCase()}) tercatat`);
+  closeModal();
+}
+
+function openDbfModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Catat DBF</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <div><label class="lbl">Durasi (menit)</label><input id="dbf-min" type="number" class="inp" value="15" min="1" max="120"></div>
+        <div><label class="lbl">Sisi</label>
+          <select id="dbf-side" class="inp"><option value="Keduanya">Keduanya</option><option value="Kiri">Kiri</option><option value="Kanan">Kanan</option></select>
+        </div>
+      </div>
+      <div><label class="lbl">Catatan</label><input id="dbf-note" class="inp" placeholder="Opsional"></div>
+      <button class="btn btn-lg btn-blush" onclick="confirmDbf()">Simpan DBF ♥</button>
+    </div>
+  `);
+}
+function confirmDbf() {
+  const durationMin = Math.max(1, Number(document.getElementById("dbf-min").value || 15));
+  const side = document.getElementById("dbf-side").value;
+  const note = (document.getElementById("dbf-note").value || "").trim();
+  mutate("Catat DBF", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "dbf", ts: now, ml: 0, durationMin, side, by: currentUser, note, updatedAt: now });
+  }, `DBF ${durationMin} mnt tercatat`);
+  closeModal();
+}
+
+function quickMandi() {
+  mutate("Catat Mandi", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "mandi", ts: now, ml: 0, by: currentUser, note: "", updatedAt: now });
+  }, "Mandi tercatat 🛁");
+}
+
+function openGumohModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Catat Gumoh</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g3">
+        <button class="btn btn-lg btn-soft" onclick="logGumoh('Sedikit')">Sedikit</button>
+        <button class="btn btn-lg btn-amber" onclick="logGumoh('Sedang')">Sedang</button>
+        <button class="btn btn-lg btn-blush" onclick="logGumoh('Banyak')">Banyak</button>
+      </div>
+      <div><label class="lbl">Catatan (untuk pantauan DSA)</label><input id="gm-note" class="inp" placeholder="Contoh: setelah sendawa"></div>
+    </div>
+  `);
+}
+function logGumoh(level) {
+  const note = (document.getElementById("gm-note")?.value || "").trim();
+  mutate("Catat Gumoh", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "gumoh", ts: now, ml: 0, level, by: currentUser, note, updatedAt: now });
+  }, `Gumoh (${level}) tercatat`);
+  closeModal();
+}
+
+// KESEHATAN RINGKAS (VITAMIN HARIAN, SUHU, OBAT)
+function quickToggleVitamin() {
+  const st = getTodayStats();
+  if (st.vitToday) {
+    showToast(`${state.config.dailyVitName} sudah diberikan jam ${fmtTime(st.vitToday.ts)} oleh ${st.vitToday.by}`, "var(--sage)");
+    return;
+  }
+  mutate("Catat Vitamin", () => {
+    const now = Date.now();
+    state.logs.unshift({
+      id: uid("log"),
+      type: "vitamin",
+      ts: now,
+      ml: 0,
+      name: state.config.dailyVitName,
+      by: currentUser,
+      note: "Dosis harian",
+      updatedAt: now
+    });
+  }, `${state.config.dailyVitName} tercatat ✓`);
+}
+
+function openHealthModal() {
+  const st = getTodayStats();
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Kesehatan &amp; Vitamin</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+
+      <div class="card-sm row between" style="background:var(--sage-soft);border-color:rgba(107,143,113,.3)">
+        <div>
+          <p class="xs xbold" style="color:var(--sage-d)">💊 ${esc(state.config.dailyVitName)}</p>
+          <p class="xxs muted">${st.vitToday ? `Sudah jam ${fmtTime(st.vitToday.ts)} oleh ${esc(st.vitToday.by)}` : "Belum tercatat hari ini"}</p>
+        </div>
+        ${st.vitToday ? `<span class="badge" style="background:var(--sage);color:#fff">Sudah ✓</span>` : `<button class="btn btn-sm btn-sage" onclick="quickToggleVitamin();closeModal()">Catat Sekarang</button>`}
+      </div>
+
+      <div class="card-sm col" style="gap:8px">
+        <p class="xs xbold">🌡️ Catat Suhu Tubuh</p>
+        <div class="row">
+          <input id="hl-temp" type="number" step="0.1" class="inp" value="36.6" min="34" max="42">
+          <button class="btn btn-blush" onclick="logTemp()">Simpan °C</button>
+        </div>
+        <input id="hl-temp-note" class="inp" placeholder="Catatan (misal: pasca imunisasi DPT)">
+      </div>
+
+      <div class="card-sm col" style="gap:8px">
+        <p class="xs xbold">🩺 Catat Obat / Imunisasi</p>
+        <input id="hl-med-name" class="inp" placeholder="Nama obat / vaksin (misal: Paracetamol 0.6 ml)">
+        <input id="hl-med-note" class="inp" placeholder="Catatan tambahan (opsional)">
+        <button class="btn btn-indigo" onclick="logMedicine()">Simpan Obat / Imunisasi</button>
+      </div>
+    </div>
+  `);
+}
+function logTemp() {
+  const temp = Number(document.getElementById("hl-temp").value || 0);
+  if (temp < 34 || temp > 43) { showToast("Suhu tidak valid", "var(--blush)"); return; }
+  const note = (document.getElementById("hl-temp-note").value || "").trim();
+  mutate("Catat Suhu", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "temp", ts: now, ml: 0, temp, by: currentUser, note, updatedAt: now });
+  }, `Suhu ${temp.toFixed(1)}°C tercatat`);
+  closeModal();
+}
+function logMedicine() {
+  const name = (document.getElementById("hl-med-name").value || "").trim();
+  if (!name) { showToast("Isi nama obat/vaksin dulu", "var(--blush)"); return; }
+  const note = (document.getElementById("hl-med-note").value || "").trim();
+  mutate("Catat Obat", () => {
+    const now = Date.now();
+    state.logs.unshift({ id: uid("log"), type: "obat", ts: now, ml: 0, name, by: currentUser, note, updatedAt: now });
+  }, `${name} tercatat`);
+  closeModal();
+}
+
+// BERAT BADAN
+function openWeightModal() {
+  const lastW = state.weights.length ? [...state.weights].sort((a,b)=>b.ts-a.ts)[0].kg : 5.5;
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Catat Berat Badan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <div><label class="lbl">Berat (kg)</label><input id="wt-kg" type="number" step="0.01" class="inp" value="${lastW}"></div>
+        <div><label class="lbl">Tanggal</label><input id="wt-ts" type="datetime-local" class="inp" value="${toLocalInputVal(Date.now())}"></div>
+      </div>
+      <div><label class="lbl">Catatan</label><input id="wt-note" class="inp" placeholder="Contoh: Kontrol DSA bulan ke-3"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveWeight()">Simpan Berat Badan</button>
+    </div>
+  `);
+}
+function saveWeight() {
+  const kg = Number(document.getElementById("wt-kg").value || 0);
+  if (kg <= 0) { showToast("Masukkan berat yang valid", "var(--blush)"); return; }
+  const ts = parseLocalInputVal(document.getElementById("wt-ts").value);
+  const note = (document.getElementById("wt-note").value || "").trim();
+  mutate("Catat Berat", () => {
+    state.weights.unshift({ id: uid("wt"), kg, ts, note, by: currentUser, updatedAt: Date.now() });
+  }, `Berat ${kg} kg tersimpan`);
+  closeModal();
+}
+function deleteWeight(id) {
+  mutate("Hapus Berat", () => {
+    state.weights = state.weights.filter((w) => w.id !== id);
+    markDeleted(id);
+  }, "Catatan berat dihapus");
+}
+
+// BOTOL & DRYER
+function addDirtyBottle(n = 1) {
+  mutate("Tambah Botol Kotor", () => {
+    const now = Date.now();
+    state.bottles.dirty = Math.min(state.config.bottleTotal, (state.bottles.dirty || 0) + n);
+    state.bottles.updatedAt = now;
+    if (state.config.autoWashBottleTodo) ensureAutoTodo("wash_bottle", "Cuci Botol");
+  }, "+1 botol kotor");
+}
+
+function markAllBottlesClean() {
+  mutate("Semua Botol Bersih", () => {
+    const now = Date.now();
+    state.bottles.dirty = 0;
+    state.bottles.inDryer = 0;
+    state.bottles.updatedAt = now;
+    state.dryer.active = false;
+    state.dryer.updatedAt = now;
+    completeAutoTodo("wash_bottle", "cuci botol");
+    state.logs.unshift({ id: uid("log"), type: "bottle", ts: now, ml: 0, by: currentUser, note: "Semua botol dicuci & steril", updatedAt: now });
+  }, "Semua botol siap pakai ✨");
+}
+
+function openStartDryerModal() {
+  const defBottles = Math.max(1, state.bottles.dirty || 2);
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Cuci &amp; Masuk Dryer</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <div><label class="lbl">Jumlah Botol</label><input id="dr-cnt" type="number" class="inp" value="${defBottles}" min="0" max="${state.config.bottleTotal}"></div>
+        <div><label class="lbl">Durasi Dryer (menit)</label><input id="dr-dur" type="number" class="inp" value="${state.config.dryerDurationMin}" min="10" max="180"></div>
+      </div>
+      <label class="row" style="cursor:pointer;padding:6px 0">
+        <input id="dr-pump" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--sage)">
+        <span class="xs bold">Termasuk alat pumping</span>
+      </label>
+      <button class="btn btn-lg btn-sage" onclick="confirmStartDryer()">Mulai Timer Dryer</button>
+    </div>
+  `);
+}
+function confirmStartDryer() {
+  const bottleCount = Math.max(0, Number(document.getElementById("dr-cnt").value || 0));
+  const durationMin = Math.max(5, Number(document.getElementById("dr-dur").value || 60));
+  const hasPump = Boolean(document.getElementById("dr-pump").checked);
+  mutate("Mulai Dryer", () => {
+    const now = Date.now();
+    state.dryer = { active: true, startedAt: now, endsAt: now + durationMin * 60000, durationMin, hasPump, bottleCount, updatedAt: now };
+    state.bottles.dirty = Math.max(0, (state.bottles.dirty || 0) - bottleCount);
+    state.bottles.inDryer = bottleCount;
+    state.bottles.updatedAt = now;
+    completeAutoTodo("wash_bottle", "cuci botol");
+    if (hasPump) completeAutoTodo("wash_pump", "cuci alat pumping");
+  }, `Dryer ${durationMin} menit dimulai`);
+  closeModal();
+}
+function openEditDryerModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Edit Dryer Berjalan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div><label class="lbl">Jam Mulai</label><input id="edr-start" type="datetime-local" class="inp" value="${toLocalInputVal(state.dryer.startedAt)}"></div>
+      <div class="g2">
+        <div><label class="lbl">Durasi (menit)</label><input id="edr-dur" type="number" class="inp" value="${state.dryer.durationMin}"></div>
+        <div><label class="lbl">Jumlah Botol</label><input id="edr-cnt" type="number" class="inp" value="${state.dryer.bottleCount}"></div>
+      </div>
+      <label class="row"><input id="edr-pump" type="checkbox" ${state.dryer.hasPump ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--sage)"><span class="xs bold">Termasuk alat pumping</span></label>
+      <button class="btn btn-lg btn-sage" onclick="saveEditDryer()">Simpan</button>
+    </div>
+  `);
+}
+function saveEditDryer() {
+  mutate("Edit Dryer", () => {
+    const start = parseLocalInputVal(document.getElementById("edr-start").value);
+    const dur = Math.max(5, Number(document.getElementById("edr-dur").value || 60));
+    const cnt = Math.max(0, Number(document.getElementById("edr-cnt").value || 0));
+    state.dryer.startedAt = start;
+    state.dryer.durationMin = dur;
+    state.dryer.endsAt = start + dur * 60000;
+    state.dryer.bottleCount = cnt;
+    state.dryer.hasPump = Boolean(document.getElementById("edr-pump").checked);
+    state.dryer.updatedAt = Date.now();
+    state.bottles.inDryer = cnt;
+    state.bottles.updatedAt = Date.now();
+  }, "Timer dryer diperbarui");
+  closeModal();
+}
+function finishDryerNow() {
+  mutate("Dryer Selesai", () => {
+    const now = Date.now();
+    state.dryer.active = false;
+    state.dryer.updatedAt = now;
+    state.bottles.inDryer = 0;
+    state.bottles.updatedAt = now;
+  }, "Botol & alat siap digunakan ✨");
+}
+
+/* ============================================================================
+   KULKAS ASI ADD-ON ACTIONS (TAMBAH KANTONG, OPNAME, BERSIHKAN KADALUWARSA)
+   ============================================================================ */
+function openAddFridgeBagModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Tambah Kantong Kulkas ASI</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <div><label class="lbl">Volume (ml)</label><input id="fb-ml" type="number" class="inp" value="100" min="10"></div>
+        <div><label class="lbl">Waktu Pumping</label><input id="fb-ts" type="datetime-local" class="inp" value="${toLocalInputVal(Date.now())}"></div>
+      </div>
+      <div><label class="lbl">Catatan</label><input id="fb-note" class="inp" placeholder="Opsional"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveAddFridgeBag()">Simpan ke Kulkas</button>
+    </div>
+  `);
+}
+function saveAddFridgeBag() {
+  const ml = Math.max(10, Number(document.getElementById("fb-ml").value || 100));
+  const pumpedAt = parseLocalInputVal(document.getElementById("fb-ts").value);
+  const note = (document.getElementById("fb-note").value || "").trim();
+  mutate("Tambah Kantong ASI", () => {
+    state.fridgeStock.push({
+      id: uid("bag"),
+      ml,
+      pumpedAt,
+      expiresAt: pumpedAt + (state.config.fridgeExpiryHours || 72) * 3600000,
+      by: currentUser,
+      note,
+      updatedAt: Date.now()
+    });
+  }, `Kantong ${ml} ml ditambahkan`);
+  closeModal();
+}
+function deleteFridgeBag(id) {
+  mutate("Hapus Kantong ASI", () => {
+    state.fridgeStock = state.fridgeStock.filter((b) => b.id !== id);
+    markDeleted(id);
+  }, "Kantong ASI dihapus");
+}
+function clearExpiredFridgeBags() {
+  const { expired } = getFridgePartitions();
+  if (!expired.length) return;
+  mutate("Bersihkan Kadaluwarsa", () => {
+    const expIds = new Set(expired.map((b) => b.id));
+    state.fridgeStock = state.fridgeStock.filter((b) => !expIds.has(b.id));
+    expIds.forEach((id) => markDeleted(id));
+  }, `${expired.length} kantong kadaluwarsa dibersihkan`);
+}
+function openQuickOpnameModal() {
+  const { active } = getFridgePartitions();
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Sesuaikan Stok Asli (Opname)</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Saat ini tercatat <b>${active.length} kantong aktif</b>. Berapa kantong yang benar-benar ada di kulkas sekarang?</p>
+      <div>
+        <label class="lbl">Jumlah Kantong Nyata di Kulkas</label>
+        <input id="op-cnt" type="number" class="inp" value="${Math.min(8, active.length)}" min="0" max="${active.length}">
+      </div>
+      <p class="xxs muted">Sistem akan mempertahankan kantong-kantong <b>terbaru</b> sesuai angka di atas dan menghapus sisa kantong lama/hantu secara otomatis (bisa di-Undo).</p>
+      <button class="btn btn-lg btn-sage" onclick="confirmQuickOpname()">Sesuaikan Sekarang</button>
+    </div>
+  `);
+}
+function confirmQuickOpname() {
+  const keepCount = Math.max(0, Number(document.getElementById("op-cnt").value || 0));
+  const { active, expired } = getFridgePartitions();
+  mutate("Opname Stok Kulkas", () => {
+    // Keep newest `keepCount` bags from active
+    const sortedDesc = [...active].sort((a, b) => b.pumpedAt - a.pumpedAt);
+    const keepIds = new Set(sortedDesc.slice(0, keepCount).map((b) => b.id));
+    state.fridgeStock.forEach((b) => {
+      if (!keepIds.has(b.id)) markDeleted(b.id);
+    });
+    state.fridgeStock = state.fridgeStock.filter((b) => keepIds.has(b.id));
+  }, `Stok kulkas disesuaikan menjadi ${keepCount} kantong`);
+  closeModal();
+}
+
+/* ============================================================================
+   CATAT MUNDUR (BACKDATE), EDIT LOG, HAPUS LOG
+   ============================================================================ */
+function openBackdateModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Catat Mundur</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <div class="g2">
+        <div>
+          <label class="lbl">Aktivitas</label>
+          <select id="bd-type" class="inp" onchange="updateBackdateFields()">
+            <option value="minum">🥛 Minum Susu (ml)</option>
+            <option value="pumping">⏱ Pumping (ml)</option>
+            <option value="dbf">♥ DBF (menit)</option>
+            <option value="diaper">🧷 Ganti Diaper</option>
+            <option value="sleep">🌙 Tidur (menit)</option>
+            <option value="mandi">🛁 Mandi</option>
+            <option value="gumoh">💧 Gumoh</option>
+            <option value="vitamin">💊 Vitamin</option>
+          </select>
+        </div>
+        <div><label class="lbl">Pelaku</label><select id="bd-by" class="inp">${caregiverOptionsHtml(currentUser)}</select></div>
+      </div>
+      <div><label class="lbl">Waktu Kejadian</label><input id="bd-ts" type="datetime-local" class="inp" value="${toLocalInputVal(Date.now() - 30*60000)}"></div>
+      <div id="bd-extra"></div>
+      <div><label class="lbl">Catatan</label><input id="bd-note" class="inp" placeholder="Opsional"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveBackdate()">Simpan Catatan</button>
+    </div>
+  `);
+  updateBackdateFields();
+}
+function updateBackdateFields() {
+  const t = document.getElementById("bd-type").value;
+  const box = document.getElementById("bd-extra");
+  if (t === "minum" || t === "pumping") {
+    box.innerHTML = `<label class="lbl">Volume (ml)</label><input id="bd-val" type="number" class="inp" value="100">`;
+  } else if (t === "dbf" || t === "sleep") {
+    box.innerHTML = `<label class="lbl">Durasi (menit)</label><input id="bd-val" type="number" class="inp" value="${t === "sleep" ? 45 : 15}">`;
+  } else if (t === "diaper") {
+    box.innerHTML = `<label class="lbl">Jenis</label><select id="bd-kind" class="inp"><option value="bak">BAK</option><option value="bab">BAB</option><option value="both">BAB &amp; BAK</option></select>`;
+  } else if (t === "gumoh") {
+    box.innerHTML = `<label class="lbl">Jumlah</label><select id="bd-kind" class="inp"><option value="Sedikit">Sedikit</option><option value="Sedang">Sedang</option><option value="Banyak">Banyak</option></select>`;
+  } else {
+    box.innerHTML = "";
+  }
+}
+function saveBackdate() {
+  const type = document.getElementById("bd-type").value;
+  const by = document.getElementById("bd-by").value;
+  const ts = parseLocalInputVal(document.getElementById("bd-ts").value);
+  const note = (document.getElementById("bd-note").value || "").trim();
+  const val = Number(document.getElementById("bd-val")?.value || 0);
+  const kind = document.getElementById("bd-kind")?.value || "";
+
+  mutate("Catat Mundur", () => {
+    const entry = { id: uid("log"), type, ts, ml: 0, by, note, updatedAt: Date.now() };
+    if (type === "minum") { entry.ml = val; entry.status = "Catat Mundur"; }
+    else if (type === "pumping") { entry.ml = val; }
+    else if (type === "dbf" || type === "sleep") { entry.durationMin = val; if (type === "sleep") entry.kind = "nap"; }
+    else if (type === "diaper") { entry.kind = kind; }
+    else if (type === "gumoh") { entry.level = kind; }
+    else if (type === "vitamin") { entry.name = state.config.dailyVitName; }
+    state.logs.unshift(entry);
+  }, "Catatan mundur tersimpan");
+  closeModal();
+}
+
+function openEditLogModal(logId) {
+  const l = state.logs.find((x) => x.id === logId);
+  if (!l) return;
+  const linkedMilk = state.activeMilks.find((m) => m.logId === l.id);
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Edit Catatan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      ${linkedMilk ? `<p class="xxs" style="color:var(--sage-d)">🔗 Terhubung dengan Timer Susu Berjalan — edit di sini ikut memperbarui timer di Beranda.</p>` : ""}
+      <div><label class="lbl">Waktu</label><input id="el-ts" type="datetime-local" class="inp" value="${toLocalInputVal(l.ts)}"></div>
+      <div><label class="lbl">Pelaku</label><select id="el-by" class="inp">${caregiverOptionsHtml(l.by)}</select></div>
+      ${["minum", "pumping"].includes(l.type) ? `<div><label class="lbl">Volume (ml)</label><input id="el-ml" type="number" class="inp" value="${l.ml || 0}"></div>` : ""}
+      ${l.type === "panaskan" ? `<div><label class="lbl">Volume Awal (ml)</label><input id="el-pml" type="number" class="inp" value="${l.plannedMl || 0}"></div>` : ""}
+      ${["sleep", "dbf"].includes(l.type) ? `<div><label class="lbl">Durasi (menit)</label><input id="el-dur" type="number" class="inp" value="${l.durationMin || 0}"></div>` : ""}
+      ${l.type === "temp" ? `<div><label class="lbl">Suhu (°C)</label><input id="el-temp" type="number" step="0.1" class="inp" value="${l.temp || 36.6}"></div>` : ""}
+      <div><label class="lbl">Catatan</label><input id="el-note" class="inp" value="${esc(l.note)}"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveEditLog('${esc(logId)}')">Simpan Perubahan</button>
+    </div>
+  `);
+}
+function saveEditLog(logId) {
+  const l = state.logs.find((x) => x.id === logId);
+  if (!l) return;
+  mutate("Edit Riwayat", () => {
+    const now = Date.now();
+    l.ts = parseLocalInputVal(document.getElementById("el-ts").value);
+    l.by = document.getElementById("el-by").value;
+    l.note = (document.getElementById("el-note").value || "").trim();
+    if (document.getElementById("el-ml")) l.ml = Number(document.getElementById("el-ml").value || 0);
+    if (document.getElementById("el-pml")) l.plannedMl = Number(document.getElementById("el-pml").value || 0);
+    if (document.getElementById("el-dur")) l.durationMin = Number(document.getElementById("el-dur").value || 0);
+    if (document.getElementById("el-temp")) l.temp = Number(document.getElementById("el-temp").value || 36.6);
+    l.updatedAt = now;
+
+    // 2-way sync with active milk timer
+    const linked = state.activeMilks.find((m) => m.logId === l.id);
+    if (linked) {
+      const hrs = linked.source === "fresh" ? 4 : 2;
+      linked.startedAt = l.ts;
+      linked.expiresAt = l.ts + hrs * 3600000;
+      if (l.plannedMl) linked.ml = l.plannedMl;
+      linked.by = l.by;
+      linked.note = l.note;
+      linked.updatedAt = now;
+    }
+  }, "Catatan diperbarui");
+  closeModal();
+}
+function deleteLog(logId) {
+  mutate("Hapus Riwayat", () => {
+    state.logs = state.logs.filter((x) => x.id !== logId);
+    markDeleted(logId);
+    const linked = state.activeMilks.find((m) => m.logId === logId);
+    if (linked) {
+      state.activeMilks = state.activeMilks.filter((m) => m.id !== linked.id);
+      markDeleted(linked.id);
+    }
+  }, "Catatan dihapus");
+}
+
+/* ============================================================================
+   TO-DO & TRAVEL MODE
+   ============================================================================ */
+function addTodoFromInput() {
+  const inp = document.getElementById("todo-inp");
+  const title = (inp?.value || "").trim();
+  if (!title) return;
+  addQuickTodo(title);
+  inp.value = "";
+}
+function addQuickTodo(title) {
+  mutate("Tambah Tugas", () => {
+    const now = Date.now();
+    state.todos.unshift({ id: uid("td"), title, done: false, createdAt: now, doneAt: null, by: currentUser, autoKey: null, updatedAt: now });
+  }, `Tugas "${title}" ditambahkan`);
+}
+function toggleTodo(id) {
+  const t = state.todos.find((x) => x.id === id);
+  if (!t) return;
+  mutate(t.done ? "Buka Tugas" : "Selesaikan Tugas", () => {
+    const now = Date.now();
+    t.done = !t.done;
+    t.doneAt = t.done ? now : null;
+    t.by = currentUser;
+    t.updatedAt = now;
+  }, t.done ? "Tugas selesai ✓" : "Tugas dibuka lagi");
+}
+function deleteTodo(id) {
+  mutate("Hapus Tugas", () => {
+    state.todos = state.todos.filter((x) => x.id !== id);
+    markDeleted(id);
+  }, "Tugas dihapus");
+}
+function clearDoneTodos() {
+  mutate("Bersihkan Tugas Selesai", () => {
+    state.todos.filter((t) => t.done).forEach((t) => markDeleted(t.id));
+    state.todos = state.todos.filter((t) => !t.done);
+  }, "Tugas selesai dibersihkan");
+}
+
+function openTravelModal() {
+  const active = state.travelMode.active;
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">🧳 Mode Bepergian (Cooler Bag)</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      ${active ? `
+        <div class="card-amber">
+          <p class="xs xbold" style="color:var(--amber-d)">Ice Gel Aktif</p>
+          <p class="xs">Berakhir: <b>${fmtDateShort(state.travelMode.expiresAt)} ${fmtTime(state.travelMode.expiresAt)}</b></p>
+        </div>
+        <button class="btn btn-lg btn-blush" onclick="stopTravelMode()">Matikan Mode Bepergian</button>
+      ` : `
+        <div><label class="lbl">Ketahanan Ice Gel (jam)</label><input id="tr-hrs" type="number" class="inp" value="${state.travelMode.hours || 6}" min="1" max="24"></div>
+        <div><label class="lbl">Catatan</label><input id="tr-note" class="inp" placeholder="Contoh: bawa 2 botol + 2 ice gel"></div>
+        <button class="btn btn-lg btn-amber" onclick="startTravelMode()">Aktifkan Timer Cooler Bag</button>
+      `}
+    </div>
+  `);
+}
+function startTravelMode() {
+  const hours = Math.max(1, Number(document.getElementById("tr-hrs").value || 6));
+  const note = (document.getElementById("tr-note").value || "").trim();
+  mutate("Mode Bepergian", () => {
+    const now = Date.now();
+    state.travelMode = { active: true, startedAt: now, expiresAt: now + hours * 3600000, hours, note, updatedAt: now };
+  }, `Timer ice gel ${hours} jam aktif 🧊`);
+  closeModal();
+}
+function stopTravelMode() {
+  mutate("Matikan Bepergian", () => {
+    state.travelMode.active = false;
+    state.travelMode.updatedAt = Date.now();
+  }, "Mode bepergian selesai");
+  closeModal();
+}
+
+/* ============================================================================
+   REKAP DSA (1-TAP SHARE WA + PRINT/PDF)
+   ============================================================================ */
+function openDsaReportModal() {
+  const txt = buildDsaTextSummary(7);
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">📋 Rekap Siap DSA (7 Hari)</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <textarea id="dsa-txt" class="inp" style="min-height:210px;font-family:inherit;font-size:12px" readonly>${esc(txt)}</textarea>
+      <div class="g2">
+        <button class="btn btn-sage" onclick="shareDsaText()">📤 Bagikan / Salin</button>
+        <button class="btn btn-ink" onclick="printDsaPdf()">🖨️ Cetak / PDF</button>
+      </div>
+    </div>
+  `);
+}
+async function shareDsaText() {
+  const txt = document.getElementById("dsa-txt").value;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `Rekap DSA ${state.config.babyName}`, text: txt });
+      return;
+    } catch {}
+  }
+  await copyToClipboard(txt, "Rekap DSA disalin — tinggal tempel di WA!");
+}
+function printDsaPdf() {
+  const r = generateDsaReportData(7);
+  document.getElementById("print-area").innerHTML = `
+    <h2 style="margin:0">Laporan Harian Bayi — ${esc(state.config.babyName)}</h2>
+    <p style="color:#555;margin:4px 0 12px">Periode: 7 Hari Terakhir • Dicetak ${fmtDateShort(Date.now())} ${fmtTime(Date.now())}</p>
+    <p><b>Rata-rata Susu:</b> ${r.avgMilk} ml/hari (${r.avgBtl}x botol, ${r.avgDbf}x DBF) &nbsp;|&nbsp; <b>Popok:</b> ${r.avgDiaper}x/hari (BAB ${r.avgBab}x, BAK ${r.avgBak}x) &nbsp;|&nbsp; <b>Tidur:</b> ${fmtDurationMin(r.avgSleepMin)}/hari</p>
+    ${r.latestWeight ? `<p><b>Berat Terbaru:</b> ${r.latestWeight.kg} kg (${fmtDateShort(r.latestWeight.ts)})</p>` : ""}
+    <table class="print-table">
+      <thead><tr><th>Tanggal</th><th>Susu (ml)</th><th>Botol / DBF</th><th>BAB / BAK</th><th>Tidur</th><th>Gumoh</th><th>Vitamin</th></tr></thead>
+      <tbody>
+        ${r.rows.map((d) => `<tr>
+          <td>${fmtDateShort(d.dateTs)}</td>
+          <td>${d.milkMl} ml</td>
+          <td>${d.bottleFeeds}x / ${d.dbfCount}x</td>
+          <td>${d.babCount}x / ${d.bakCount}x</td>
+          <td>${fmtDurationMin(d.sleepMin)}</td>
+          <td>${d.gumohCount}x</td>
+          <td>${d.vitToday ? "✓" : "-"}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  closeModal();
+  setTimeout(() => window.print(), 200);
+}
+
+/* ============================================================================
+   CAREGIVER PICKER & SHARE ROOM (LINK + QR CODE)
+   ============================================================================ */
+function openCaregiverPicker(mandatory = false) {
+  const list = state.config.caregivers.length ? state.config.caregivers : ["Mama", "Papa"];
+  openModal(`
+    <div class="col">
+      <div class="row between">
+        <h3 class="serif" style="font-size:18px">HP ini dipakai siapa?</h3>
+        ${mandatory ? "" : `<button class="icon-btn" onclick="closeModal()">✕</button>`}
+      </div>
+      <p class="xs muted">Ruang <b>${esc(state.config.babyName)}</b> — pilihan disimpan otomatis di HP ini.</p>
+      <div class="g2">
+        ${list.map((c) => `
+          <button class="btn btn-lg ${c === currentUser ? "btn-sage" : "btn-soft"}" onclick="selectDeviceUser('${esc(c)}')">${esc(c)}</button>
+        `).join("")}
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <input id="new-cg-inp" class="inp" placeholder="Tambah nama pengasuh baru...">
+        <button class="btn btn-sage" onclick="addAndSelectCaregiver()">+ Tambah</button>
+      </div>
+    </div>
+  `);
+}
+function selectDeviceUser(name) {
+  currentUser = name;
+  localStorage.setItem(LS_USER_KEY, currentUser);
+  closeModal();
+  render();
+  showToast(`Profil HP: ${name}`, "var(--sage)");
+}
+function addAndSelectCaregiver() {
+  const name = (document.getElementById("new-cg-inp").value || "").trim();
+  if (!name) return;
+  mutate("Tambah Pengasuh", () => {
+    if (!state.config.caregivers.includes(name)) state.config.caregivers.push(name);
+  });
+  selectDeviceUser(name);
+}
+
+function getRoomInviteUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("room", roomCode);
+  return url.toString();
+}
+function openShareRoomModal() {
+  const link = getRoomInviteUrl();
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&margin=8&data=${encodeURIComponent(link)}`;
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">🔗 Undang Keluarga / Pengasuh</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Siapa pun yang scan QR atau membuka link ini langsung masuk ke ruang <b>${esc(state.config.babyName)}</b> tanpa perlu login.</p>
+      <div class="qr-box">
+        <img src="${qrUrl}" alt="QR Ruang Sera" width="180" height="180" style="border-radius:10px" onerror="this.style.display='none'">
+        <p class="mono xs xbold" style="color:var(--sage-d)">${esc(roomCode)}</p>
+      </div>
+      <input class="inp mono xs" readonly value="${esc(link)}" onclick="this.select()">
+      <div class="g2">
+        <button class="btn btn-sage" onclick="shareInviteLink()">📤 Bagikan Link</button>
+        <button class="btn btn-soft" onclick="copyToClipboard('${esc(link)}', 'Link undangan disalin!')">📋 Salin Link</button>
+      </div>
+    </div>
+  `);
+}
+async function shareInviteLink() {
+  const link = getRoomInviteUrl();
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `Ruang Sera — ${state.config.babyName}`,
+        text: `Gabung ruang tracker ${state.config.babyName} di Sera:`,
+        url: link
+      });
+      return;
+    } catch {}
+  }
+  await copyToClipboard(link, "Link undangan disalin!");
+}
+
+/* ============================================================================
+   BACKUP & RESTORE JSON (3-LAPIS ANTI-MACET PWA + SMART MERGE IMPORT!)
+   ============================================================================ */
+function buildExportFilename() {
+  const d = new Date();
+  const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `sera-backup-${roomCode || "rumah"}-${ds}.json`;
+}
+
+async function backupJsonSmart() {
+  const jsonStr = JSON.stringify(state, null, 2);
+  const filename = buildExportFilename();
+
+  // Lapis 1: Web Share API dengan File (Paling mulus di PWA iOS Safari & Android Chrome -> Save to Drive / Files / WA)
+  try {
+    const file = new File([jsonStr], filename, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Backup Data Sera",
+        text: `Backup ${state.config.babyName} (${state.logs.length} log)`
+      });
+      showToast("Backup siap disimpan / dibagikan ✓", "var(--sage)");
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // User canceled share sheet
+  }
+
+  // Lapis 2: Blob Download standar (Desktop & browser biasa)
+  try {
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+    showToast(`File ${filename} diunduh ✓`, "var(--sage)");
+  } catch {
+    // Lapis 3: Fallback salin teks otomatis
+    await copyToClipboard(jsonStr, "Browser memblokir unduhan — Teks JSON disalin ke clipboard!");
+  }
+}
+
+async function copyJsonBackupText() {
+  await copyToClipboard(JSON.stringify(state, null, 2), "Seluruh data JSON disalin ke clipboard ✓");
+}
+
+async function copyToClipboard(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg, "var(--sage)");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(successMsg, "var(--sage)");
+  }
+}
+
+function openRestoreModal() {
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">Restore / Migrasi JSON</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Mendukung file backup <b>Sera v1.x / v2.0</b> maupun ekspor mentah <b>PocketBase Synology</b> (otomatis mendeteksi baris <code>main</code> &amp; bebas duplikat).</p>
+
+      <div>
+        <label class="lbl">Mode Import (Anti-Tumpang-Tindih)</label>
+        <select id="rs-mode" class="inp">
+          <option value="merge">🛡️ Gabung Cerdas (Smart Merge — Direkomendasikan)</option>
+          <option value="replace">♻️ Timpa Penuh (Cocok untuk migrasi awal ke ruang kosong)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="lbl">Opsi 1: Pilih File .json</label>
+        <input id="rs-file" type="file" accept=".json,application/json" class="inp" onchange="handleRestoreFileSelect(this)">
+      </div>
+
+      <div>
+        <label class="lbl">Opsi 2: Atau Tempel Teks JSON Langsung</label>
+        <textarea id="rs-text" class="inp" placeholder='Tempel isi JSON di sini...'></textarea>
+      </div>
+
+      <button class="btn btn-lg btn-sage" onclick="executeRestoreFromModal()">Jalankan Restore</button>
+    </div>
+  `);
+}
+
+function handleRestoreFileSelect(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById("rs-text").value = String(e.target.result || "");
+    showToast(`File "${file.name}" terbaca — klik Jalankan Restore`, "var(--indigo)");
+  };
+  reader.readAsText(file);
+}
+
+async function executeRestoreFromModal() {
+  const txt = (document.getElementById("rs-text").value || "").trim();
+  const mode = document.getElementById("rs-mode").value;
+  if (!txt) {
+    showToast("Pilih file JSON atau tempel teks JSON dulu.", "var(--blush)");
+    return;
+  }
+  try {
+    const parsed = JSON.parse(txt);
+    const unwrapped = unwrapImportedJson(parsed);
+    const incoming = normalizeState(unwrapped);
+
+    pushUndoSnapshot("Restore JSON");
+    if (mode === "merge") {
+      state = mergeStates(state, incoming);
+    } else {
+      state = incoming;
+    }
+    state.updatedAt = Date.now();
+    saveLocalCache();
+    closeModal();
+    render();
+    await flushPushToCloud(mode === "replace");
+    showToast(`Restore berhasil! ${state.logs.length} riwayat siap dipakai ✓`, "var(--sage)", true);
+  } catch (e) {
+    showToast("JSON gagal dibaca: " + (e.message || "format salah"), "var(--blush)");
+  }
+}
+
+/* ============================================================================
+   SETTINGS MODAL (PROFIL, ADD-ON KULKAS ASI, FILTER HP, BACKUP, CLOUD SUPABASE)
+   ============================================================================ */
+function openSettingsModal(focusSection = "") {
+  const sb = getSbConfig();
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:19px">⚙️ Pengaturan</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+
+      <!-- 1. Profil Bayi & Caregiver -->
+      <div class="card-sm col" style="gap:8px">
+        <span class="sec-title">Profil Keluarga</span>
+        <div><label class="lbl">Nama Bayi</label><input id="st-baby" class="inp" value="${esc(state.config.babyName)}"></div>
+        <div><label class="lbl">Daftar Pengasuh (pisahkan koma)</label><input id="st-cgs" class="inp" value="${esc(state.config.caregivers.join(", "))}"></div>
+        <div class="g3">
+          <div><label class="lbl">Total Botol</label><input id="st-btl" type="number" class="inp" value="${state.config.bottleTotal}" min="1" max="20"></div>
+          <div><label class="lbl">Jeda Pump (j)</label><input id="st-pint" type="number" class="inp" value="${state.config.pumpingIntervalHours}" min="1" max="12"></div>
+          <div><label class="lbl">Dryer (mnt)</label><input id="st-dry" type="number" class="inp" value="${state.config.dryerDurationMin}" min="10" max="180"></div>
+        </div>
+        <div><label class="lbl">Nama Vitamin Harian</label><input id="st-vit" class="inp" value="${esc(state.config.dailyVitName)}"></div>
+      </div>
+
+      <!-- 2. Add-on & Otomasi -->
+      <div class="card-sm col" style="gap:10px">
+        <span class="sec-title">Add-on &amp; Otomasi</span>
+        <div class="row between">
+          <div>
+            <p class="xs bold">🧊 Add-on Stok Kulkas ASI</p>
+            <p class="xxs muted">Tampilkan tab Kulkas ASI, potong FIFO otomatis, &amp; Quick Opname.</p>
+          </div>
+          <button id="sw-fridge" class="switch ${state.config.fridgeAddonEnabled ? "on" : ""}" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="row between">
+          <div>
+            <p class="xs bold">Auto To-Do Cuci Alat Pumping</p>
+            <p class="xxs muted">Otomatis tambah tugas setiap selesai pumping.</p>
+          </div>
+          <button id="sw-autowp" class="switch ${state.config.autoWashPumpTodo ? "on" : ""}" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="row between">
+          <div>
+            <p class="xs bold">Auto To-Do Cuci Botol</p>
+            <p class="xxs muted">Otomatis tambah tugas saat susu habis/dibuang.</p>
+          </div>
+          <button id="sw-autowb" class="switch ${state.config.autoWashBottleTodo ? "on" : ""}" onclick="this.classList.toggle('on')"></button>
+        </div>
+      </div>
+
+      <!-- 3. Preferensi Khusus HP Ini -->
+      <div class="card-sm col" style="gap:10px">
+        <span class="sec-title">Khusus HP Ini (${esc(currentUser)})</span>
+        <div class="row between">
+          <div>
+            <p class="xs bold">Sembunyikan Pumping &amp; DBF</p>
+            <p class="xxs muted">Cocok untuk HP Papa / Suster agar Beranda lebih ringkas.</p>
+          </div>
+          <button id="sw-hidep" class="switch ${devicePrefs.hidePumping ? "on" : ""}" onclick="this.classList.toggle('on')"></button>
+        </div>
+      </div>
+
+      <button class="btn btn-lg btn-sage" onclick="saveSettings()">Simpan Pengaturan</button>
+
+      <!-- 4. Backup & Restore JSON (3-Lapis Anti-Macet) -->
+      <div class="card-sm col" style="gap:8px">
+        <span class="sec-title">Backup &amp; Migrasi Data (JSON)</span>
+        <div class="g2">
+          <button class="btn btn-sm btn-sage" onclick="backupJsonSmart()">💾 Backup / Share JSON</button>
+          <button class="btn btn-sm btn-soft" onclick="openRestoreModal()">📥 Restore / Migrasi</button>
+        </div>
+        <button class="btn btn-sm btn-soft" onclick="copyJsonBackupText()">📋 Salin Teks JSON (Cadangan Darurat)</button>
+      </div>
+
+      <!-- 5. Cloud Supabase & Ruang -->
+      <div class="card-sm col" style="gap:8px;${focusSection === "cloud" ? "border-color:var(--sage);background:var(--sage-soft)" : ""}">
+        <div class="row between">
+          <span class="sec-title">Cloud Supabase &amp; Ruang</span>
+          <span class="mono xxs bold" style="color:var(--sage-d)">${esc(roomCode)}</span>
+        </div>
+        <button class="btn btn-sm btn-soft" onclick="openCloudConfigModal()">☁️ Atur Koneksi Supabase (${sb.url ? "Terhubung" : "Belum Diisi"})</button>
+        <div class="g2">
+          <button class="btn btn-sm btn-soft" onclick="openShareRoomModal()">🔗 Link &amp; QR Ruang</button>
+          <button class="btn btn-sm btn-danger-soft" onclick="leaveRoomConfirm()">🚪 Ganti Ruang</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function saveSettings() {
+  const babyName = (document.getElementById("st-baby").value || "Baby Sera").trim();
+  const cgs = (document.getElementById("st-cgs").value || "Mama, Papa").split(",").map((s) => s.trim()).filter(Boolean);
+  const bottleTotal = Math.max(1, Number(document.getElementById("st-btl").value || 6));
+  const pumpingIntervalHours = Math.max(1, Number(document.getElementById("st-pint").value || 3));
+  const dryerDurationMin = Math.max(10, Number(document.getElementById("st-dry").value || 60));
+  const dailyVitName = (document.getElementById("st-vit").value || "Vitamin D3").trim();
+  const fridgeAddonEnabled = document.getElementById("sw-fridge").classList.contains("on");
+  const autoWashPumpTodo = document.getElementById("sw-autowp").classList.contains("on");
+  const autoWashBottleTodo = document.getElementById("sw-autowb").classList.contains("on");
+
+  devicePrefs.hidePumping = document.getElementById("sw-hidep").classList.contains("on");
+  localStorage.setItem(LS_DEVICE_PREFS, JSON.stringify(devicePrefs));
+
+  mutate("Simpan Pengaturan", () => {
+    state.config.babyName = babyName;
+    state.config.caregivers = cgs.length ? Array.from(new Set(cgs)) : ["Mama", "Papa"];
+    state.config.bottleTotal = bottleTotal;
+    state.config.pumpingIntervalHours = pumpingIntervalHours;
+    state.config.dryerDurationMin = dryerDurationMin;
+    state.config.dailyVitName = dailyVitName;
+    state.config.fridgeAddonEnabled = fridgeAddonEnabled;
+    state.config.autoWashPumpTodo = autoWashPumpTodo;
+    state.config.autoWashBottleTodo = autoWashBottleTodo;
+  }, "Pengaturan tersimpan ✓");
+  closeModal();
+}
+
+function openCloudConfigModal() {
+  const sb = getSbConfig();
+  openModal(`
+    <div class="col">
+      <div class="row between"><h3 class="serif" style="font-size:18px">☁️ Koneksi Supabase</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+      <p class="xs muted">Jika sudah diisi permanen di file <code>index.html</code>, semua HP langsung otomatis terhubung tanpa mengisi bagian ini.</p>
+      <div><label class="lbl">Supabase Project URL</label><input id="sb-url" class="inp mono xs" placeholder="https://xxxx.supabase.co" value="${esc(sb.url)}"></div>
+      <div><label class="lbl">Publishable / Anon Public Key</label><input id="sb-key" class="inp mono xs" placeholder="eyJ... atau sb_publishable_..." value="${esc(sb.anonKey)}"></div>
+      <button class="btn btn-lg btn-sage" onclick="saveAndTestCloud()">Simpan &amp; Tes Koneksi</button>
+    </div>
+  `);
+}
+
+async function saveAndTestCloud() {
+  const url = (document.getElementById("sb-url").value || "").trim();
+  const key = (document.getElementById("sb-key").value || "").trim();
+  saveSbConfig(url, key);
+  useRpcMode = null;
+  if (initSupabaseClient()) {
+    closeModal();
+    if (roomCode) {
+      const ok = await pullAndMergeCloud(false);
+      if (ok) subscribeRealtime();
+    } else {
+      render();
+      showToast("Kunci Supabase tersimpan ✓", "var(--sage)");
+    }
+  } else {
+    showToast("URL atau Anon Key belum valid.", "var(--blush)");
+  }
+}
+
+function leaveRoomConfirm() {
+  if (!confirm("Keluar dari ruang ini di HP ini? (Data di Cloud tetap aman dan bisa diakses lagi lewat link ruang)")) return;
+  localStorage.removeItem(LS_ROOM_KEY);
+  roomCode = "";
+  const url = new URL(window.location.href);
+  url.searchParams.delete("room");
+  window.history.replaceState({}, "", url.toString());
+  if (sbChannel && sbClient) {
+    try { sbClient.removeChannel(sbChannel); } catch {}
+  }
+  closeModal();
+  render();
+}
+
+/* ============================================================================
+   LIVE TICKER (UPDATE TIMERS EVERY 1 SECOND WITHOUT RE-RENDERING WHOLE DOM)
+   ============================================================================ */
+function tickTimers() {
+  if (!roomCode) return;
+  const now = Date.now();
+  state.activeMilks.forEach((m) => {
+    const el = document.querySelector(`[data-timer-milk="${CSS.escape(m.id)}"]`);
+    if (el) {
+      const rem = m.expiresAt - now;
+      el.textContent = rem > 0 ? fmtDurationMs(rem) : "EXPIRED";
+    }
+  });
+  const tp = document.getElementById("t-pump-live");
+  if (tp && state.pumping.active && state.pumping.startedAt) tp.textContent = fmtDurationMs(now - state.pumping.startedAt);
+  const tnp = document.getElementById("t-nextp");
+  if (tnp && state.pumping.nextPumpingAt) {
+    const r = state.pumping.nextPumpingAt - now;
+    tnp.textContent = r > 0 ? fmtDurationMs(r) : "Waktunya!";
+  }
+  const ts = document.getElementById("t-sleep-live");
+  if (ts && state.sleep.active && state.sleep.startedAt) ts.textContent = fmtDurationMs(now - state.sleep.startedAt);
+  const td = document.getElementById("t-dryer-live");
+  if (td && state.dryer.active && state.dryer.endsAt) {
+    const r = state.dryer.endsAt - now;
+    td.textContent = r > 0 ? fmtDurationMs(r) : "Selesai!";
+  }
+  const ttr = document.getElementById("t-travel");
+  if (ttr && state.travelMode.active && state.travelMode.expiresAt) {
+    const r = state.travelMode.expiresAt - now;
+    ttr.textContent = r > 0 ? fmtDurationMs(r) : "Habis!";
+  }
+}
+
+/* ============================================================================
+   APP BOOTSTRAP
+   ============================================================================ */
+window.addEventListener("online", () => {
+  if (roomCode && sbClient) {
+    pullAndMergeCloud(true).then(() => flushPushToCloud(false));
+  }
+});
+window.addEventListener("offline", () => setSyncBadge("offline"));
+window.addEventListener("error", (e) => {
+  const bar = document.getElementById("err-bar");
+  const msg = document.getElementById("err-msg");
+  if (bar && msg) {
+    msg.textContent = "Error: " + (e.message || "Terjadi kesalahan");
+    bar.classList.remove("hidden");
+  }
+});
+
+(async function boot() {
+  try {
+    const savedPrefs = JSON.parse(localStorage.getItem(LS_DEVICE_PREFS) || "{}");
+    devicePrefs = { ...devicePrefs, ...savedPrefs };
+  } catch {}
+  currentUser = localStorage.getItem(LS_USER_KEY) || "";
+
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = extractRoomCode(params.get("room") || "");
+  const savedRoom = localStorage.getItem(LS_ROOM_KEY) || "";
+
+  const targetRoom = urlRoom || savedRoom;
+  if (targetRoom) {
+    await enterRoom(targetRoom, Boolean(urlRoom && urlRoom !== savedRoom));
+  } else {
+    initSupabaseClient();
+    render();
+  }
+  setInterval(tickTimers, 1000);
+})();
+</script>
+</body>
+</html>
